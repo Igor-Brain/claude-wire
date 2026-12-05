@@ -18,3 +18,7 @@ jobs:
         run: python3 -I tests/test_golden.py
       - name: README checksum matches cm.py
         run: python3 -I tests/test_sha.py
+      - name: Fail-closed log gate
+        run: python3 -I tests/test_gate.py
+      - name: Inline fallback matches cm.py
+        run: python3 -I tests/test_inline.py

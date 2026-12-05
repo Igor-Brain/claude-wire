@@ -64,7 +64,7 @@ curl -fsSL -o cm.py https://raw.githubusercontent.com/Igor-Brain/claude-wire/<co
 echo "<sha256>  cm.py" | sha256sum -c --status && echo SCRIPT_OK || echo SCRIPT_FAIL
 ```
 
-Current `cm.py` sha256: `26790b40d25952028bb548ac34ceaa3eff8ee80e3a3168899ee8772049afba7a`
+Current `cm.py` sha256: `372ba0430972c14208bd5f6c3d37523ed1c05ca7af95872a12b8762acdc406b2`
 
 ## Tests
 
@@ -72,6 +72,8 @@ Current `cm.py` sha256: `26790b40d25952028bb548ac34ceaa3eff8ee80e3a3168899ee8772
 python3 tests/test_models.py   # model-family and version tagging, plus look-alikes that must not match
 python3 tests/test_golden.py   # offline run on saved pages with a frozen clock must equal tests/golden
 python3 tests/test_sha.py      # the README checksum must equal the real sha256 of cm.py
+python3 tests/test_gate.py     # an incomplete log must stop the run (STATE_INCOMPLETE) before any summary is written
+python3 tests/test_inline.py   # inline/cm_inline.py must equal what tools/make_inline.py generates
 ```
 
 The golden test runs the whole pipeline (`fetch`, `list`, `new`, `build`) on saved copies of the real pages in `tests/fixtures/web`, so a change to any extractor or tagging rule shows up as a reviewable diff in `tests/golden`. If a change is intended, run `python3 tests/make_golden.py` and review the diff. Pages that have no saved copy answer 404, which keeps runs deterministic.

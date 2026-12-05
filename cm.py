@@ -295,10 +295,75 @@ def logged():
     keys, titles = set(), set()
     if os.path.exists(W + 'logged.txt'):
         for ln in open(W + 'logged.txt', encoding='utf-8'):
+            if ln.startswith('#'): continue  # '#FILE<TAB>title' headers written by STEP 1
             p = ln.rstrip('\n').split('\t')
             if p and p[0]: keys.add(norm(p[0]).rstrip('/'))
             if len(p) > 1 and p[1]: titles.add(norm(p[1]))
     return keys, titles
+BOOTSTRAPPED = True  # the log already exists, so an empty file list is a failure and never a cold start
+STATE_OPTIONAL = bool(os.environ.get('CM_STATE_OPTIONAL'))  # test seam: skip the log-completeness gate
+RUNF = re.compile(r'^cm-run-(\d{8}T\d{4}Z)-n(\d+)(-g\d+)?\.json$')
+OLDMD = re.compile(r'^run-.*\.md$')
+HEX16 = re.compile(r'^[0-9a-f]{16}$')
+def _rd(name):
+    return open(W + name, encoding='utf-8').read() if os.path.exists(W + name) else None
+def state_gate():
+    """Deterministic check that STEP 1 carried the whole Drive log into the sandbox. Returns (errors, warnings, info)."""
+    errs, warns = [], []
+    t = _rd('files.txt'); files = [x.strip() for x in t.splitlines() if x.strip()] if t is not None else None
+    if files is None: errs.append('files.txt is missing (STEP 1 must write the exact titles the Drive search returned)')
+    elif not files and BOOTSTRAPPED: errs.append('files.txt is empty: the Drive search listed no run files, but the log exists')
+    files = files or []
+    blocks, cur, stray = {}, None, 0
+    for ln in (_rd('logged.txt') or '').splitlines():
+        if ln.startswith('#FILE\t'): cur = ln.split('\t', 1)[1].strip(); blocks.setdefault(cur, 0); continue
+        if not ln.strip() or ln.startswith('#'): continue
+        if cur is None: stray += 1
+        else: blocks[cur] += 1
+    if stray: errs.append('%d item lines in logged.txt come before any #FILE header' % stray)
+    miss = [f for f in files if f not in blocks]
+    if miss: errs.append('%d listed run files were not read into logged.txt (no #FILE header): %s' % (len(miss), ', '.join(miss[:5])))
+    extra = [f for f in blocks if f not in files]
+    if extra: warns.append('logged.txt has #FILE headers for files that files.txt does not list: ' + ', '.join(extra[:5]))
+    runs = []
+    for f in files:
+        m = RUNF.match(f)
+        if m: runs.append((m.group(1), f, int(m.group(2)), bool(m.group(3))))
+        elif not OLDMD.match(f): warns.append('unrecognised file name in files.txt: ' + f)
+    for ts, f, n, g in runs:
+        have = blocks.get(f, 0)
+        if f in blocks and have < n: errs.append('%s should hold %d items but logged.txt has %d' % (f, n, have))
+        elif have > n: warns.append('%s holds %d items but logged.txt has %d lines' % (f, n, have))
+    runs.sort()
+    if runs:
+        try: pv = json.loads(_rd('prev.json') or '')
+        except ValueError: pv = None
+        if not isinstance(pv, dict): errs.append('prev.json is missing or not a JSON object although cm-run files exist')
+        else:
+            bad = [k for k in ('s%d' % i for i in range(1, 8)) if not HEX16.match(str(pv.get(k, '')))]
+            if bad: errs.append('prev.json has no valid 16-character hash for ' + ', '.join(bad))
+            if runs[-1][3]:
+                pf = pv.get('files'); lo = (utcnow() - datetime.timedelta(days=7)).strftime('%Y%m%dT%H%MZ')
+                if not isinstance(pf, list): errs.append('newest run file %s is gated, so prev.json must carry its health.state_files list as "files"' % runs[-1][1])
+                else:
+                    gone = [x for x in pf if isinstance(x, str) and RUNF.match(x) and RUNF.match(x).group(1) >= lo and x not in files]
+                    if gone: errs.append('the previous run saw %d run files that this listing lacks (search result incomplete?): %s' % (len(gone), ', '.join(gone[:5])))
+            else: warns.append('newest run file predates the gate, so the file-chain check was skipped')
+    return errs, warns, dict(gated=1, files=len(files), lines=sum(blocks.values()), warnings=warns[:5])
+def require_gate(first):
+    for f in (('listing.json', 'new.json', 'run.json', 'gate.json') if first else ('new.json', 'run.json', 'gate.json')):
+        try: os.remove(W + f)
+        except OSError: pass
+    if STATE_OPTIONAL: return
+    errs, warns, info = state_gate()
+    if errs:
+        print('STATE_INCOMPLETE: ' + '; '.join(errs))
+        print('STOP: the log read in STEP 1 is incomplete, so new items cannot be told from old ones. Do not run any other step.')
+        sys.exit(3)
+    for w in warns: print('STATE_WARNING:', w)
+    json.dump(info, open(W + 'gate.json', 'w'))
+    if first is None: print('STATE_OK files=%d lines=%d' % (info['files'], info['lines']))
+def cmd_gate(): require_gate(None)
 def cmd_fetch():
     from concurrent.futures import ThreadPoolExecutor
     os.makedirs(MDIR, exist_ok=True)
@@ -343,6 +408,7 @@ def sitemap_check(today, res):
             out.append(dict(date=pub, title=title or u, url=u, text='', origin='sitemap', source=SRC[sid][0], sid=sid)); info['added'] += 1
     return out, info
 def cmd_list():
+    require_gate(True)
     today = utcnow().date(); res = build(today); allw = []
     st = json.load(open(W + 'http.json')) if os.path.exists(W + 'http.json') else {}
     problems = []
@@ -365,6 +431,7 @@ def cmd_list():
     print('PROBLEMS:', '; '.join(problems) if problems else 'none')
     json.dump(dict(today=today.isoformat(), problems=sorted(set(problems)), sitemap=info, sm=sm, recon=RECON, res={str(n): dict(all=res[n]['all'], hash=res[n]['hash'], window=res[n]['window']) for n in res}), open(W + 'listing.json', 'w'), ensure_ascii=False)
 def cmd_new():
+    require_gate(False)
     L = json.load(open(W + 'listing.json')); prev = json.load(open(W + 'prev.json')) if os.path.exists(W + 'prev.json') else {}
     keys, titles = logged()
     skipped, cand, byk = [], [], 0
@@ -406,6 +473,10 @@ def cmd_new():
         print('--- %s | %s | %s | %s | %s | %s | %s' % (e['id'], e['source'], e['date'], e['title'][:140], e['url'] or 'none', e['status'], e['origin']))
         if e['status'] == 'story': print('TEXT:', e['text'][:3500])
 def cmd_build(model):
+    if not STATE_OPTIONAL and not os.path.exists(W + 'gate.json'):
+        print('STATE_INCOMPLETE: the log-completeness gate did not pass in this run, so no run file is written'); sys.exit(3)
+    gate = json.load(open(W + 'gate.json')) if os.path.exists(W + 'gate.json') else dict(gated=0, files=0, lines=0, warnings=[])
+    gfiles = [x.strip() for x in (_rd('files.txt') or '').splitlines() if x.strip()]
     L = json.load(open(W + 'listing.json')); st = json.load(open(W + 'http.json')); items = json.load(open(W + 'new.json'))
     S = json.load(open(W + 'stories.json')) if os.path.exists(W + 'stories.json') else {}
     prev = json.load(open(W + 'prev.json')) if os.path.exists(W + 'prev.json') else {}
@@ -423,9 +494,9 @@ def cmd_build(model):
             evidence=[dict(quote=x, url=e['url']) for x in q] if ok else [], tags=[list(x) for x in e['tags']] if e.get('tags') is not None else None))
     sc = [dict(id=n, url=SRC[n][1], http=st.get('f7' if n == 7 else str(n)), feed_http=st.get('f%d' % n), extracted=len(L['res'][str(n)]['window']), hash=L['res'][str(n)]['hash'], skipped_unchanged=prev.get('s%d' % n) == L['res'][str(n)]['hash']) for n in range(1, 8)]
     run = dict(run_at=now.strftime('%Y-%m-%dT%H:%M:%SZ'), model=model, sources_checked=sc, new_count=len(out), items=out,
-        health=dict(fetched=sum(1 for n in range(1, 8) if str(st.get('f7' if n == 7 else str(n), '')).startswith('2')), undated_skipped=0, unverified=unver, tagging=dict(rules='v2', items=len(out), tagged=sum(1 for o in out if o['tags']), untagged=sum(1 for o in out if o['tags'] == []), errors=sum(1 for o in out if o['tags'] is None)), problems=L.get('problems', []), sitemap=L.get('sitemap', {}), recon=L.get('recon', {}), hashes={'s%d' % n: L['res'][str(n)]['hash'] for n in range(1, 8)}))
+        health=dict(fetched=sum(1 for n in range(1, 8) if str(st.get('f7' if n == 7 else str(n), '')).startswith('2')), undated_skipped=0, unverified=unver, tagging=dict(rules='v2', items=len(out), tagged=sum(1 for o in out if o['tags']), untagged=sum(1 for o in out if o['tags'] == []), errors=sum(1 for o in out if o['tags'] is None)), problems=L.get('problems', []), sitemap=L.get('sitemap', {}), recon=L.get('recon', {}), hashes={'s%d' % n: L['res'][str(n)]['hash'] for n in range(1, 8)}, state=gate, state_files=gfiles))
     txt = json.dumps(run, ensure_ascii=False, separators=(",", ":")); open(W + 'run.json', 'w', encoding='utf-8').write(txt)
-    print('FILENAME cm-run-%s-n%d.json' % (now.strftime('%Y%m%dT%H%MZ'), len(out))); print('BYTES', len(txt.encode('utf-8'))); print(txt)
+    print('FILENAME cm-run-%s-n%d%s.json' % (now.strftime('%Y%m%dT%H%MZ'), len(out), '' if STATE_OPTIONAL else '-g1')); print('BYTES', len(txt.encode('utf-8'))); print(txt)
 if __name__ == '__main__':
     c = sys.argv[1]
-    {'fetch': cmd_fetch, 'list': cmd_list, 'new': cmd_new}.get(c, lambda: cmd_build(sys.argv[2]) if c == 'build' else None)()
+    {'fetch': cmd_fetch, 'gate': cmd_gate, 'list': cmd_list, 'new': cmd_new}.get(c, lambda: cmd_build(sys.argv[2]) if c == 'build' else None)()

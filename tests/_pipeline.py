@@ -3,9 +3,19 @@ import hashlib, json, os, subprocess, sys, tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 NOW = '2026-12-05T12:00:00Z'
 
-def run(home=None):
+MIN_FILE = 'cm-run-20261204T0000Z-n0.json'
+def write_state(home, files=(MIN_FILE,), logged='#FILE\t' + MIN_FILE + '\n', prev=None):
+    """Write what STEP 1 writes: files.txt, logged.txt, prev.json (None = valid minimal hashes that match nothing)."""
+    W = home + '/work/'
+    if files is not None: open(W + 'files.txt', 'w').write('\n'.join(files) + ('\n' if files else ''))
+    if logged is not None: open(W + 'logged.txt', 'w').write(logged)
+    if prev is None: prev = dict({'s%d' % i: '0' * 16 for i in range(1, 8)}, files=list(files or []))
+    if prev is not False: open(W + 'prev.json', 'w').write(json.dumps(prev))
+
+def run(home=None, state=True):
     home = home or tempfile.mkdtemp(prefix='cmw-')
     os.makedirs(home + '/work', exist_ok=True); os.makedirs(home + '/monitor', exist_ok=True)
+    if state: write_state(home)
     env = dict(os.environ, CM_HOME=home, CM_NOW=NOW, CM_OFFLINE='1')
     env.pop('CM_FIXTURES', None)
     for args in (['fetch'], ['list'], ['new'], ['build', 'test-model']):

@@ -42,6 +42,17 @@
    "http": "200",
    "in_window": 46
   },
+  "state": {
+   "files": 1,
+   "gated": 1,
+   "lines": 0,
+   "warnings": [
+    "newest run file predates the gate, so the file-chain check was skipped"
+   ]
+  },
+  "state_files": [
+   "cm-run-20261204T0000Z-n0.json"
+  ],
   "tagging": {
    "errors": 0,
    "items": 39,
