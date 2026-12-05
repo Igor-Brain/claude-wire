@@ -64,17 +64,27 @@ curl -fsSL -o cm.py https://raw.githubusercontent.com/Igor-Brain/claude-wire/<co
 echo "<sha256>  cm.py" | sha256sum -c --status && echo SCRIPT_OK || echo SCRIPT_FAIL
 ```
 
-Current `cm.py` sha256: `acfa9781b8b9e1f45104649fdb1a8d0ae655de8658d7e797979e85134ec61f4e`
+Current `cm.py` sha256: `26790b40d25952028bb548ac34ceaa3eff8ee80e3a3168899ee8772049afba7a`
 
 ## Tests
 
 ```bash
-python3 tests/test_models.py
+python3 tests/test_models.py   # model-family and version tagging, plus look-alikes that must not match
+python3 tests/test_golden.py   # offline run on saved pages with a frozen clock must equal tests/golden
+python3 tests/test_sha.py      # the README checksum must equal the real sha256 of cm.py
 ```
 
-Covers model-family and version tagging: positive cases (`Claude Opus 5.5`, `claude-3-5-sonnet-20241022`, `Mythos Preview`) and look-alikes that must not match (a sonnet by Shakespeare, a haiku about spring, `Opus 5 percent`).
+The golden test runs the whole pipeline (`fetch`, `list`, `new`, `build`) on saved copies of the real pages in `tests/fixtures/web`, so a change to any extractor or tagging rule shows up as a reviewable diff in `tests/golden`. If a change is intended, run `python3 tests/make_golden.py` and review the diff. Pages that have no saved copy answer 404, which keeps runs deterministic.
+
+Test seams (all off by default, behaviour is unchanged without them): `CM_HOME` moves the work folders, `CM_NOW=2026-12-05T12:00:00Z` freezes the clock, `CM_OFFLINE=1` serves pages from the fixtures instead of the network.
+
+## Automation
+
+- `.github/workflows/ci.yml` - runs the three tests on every push and pull request.
+- `.github/workflows/canary.yml` - every 6 hours it fetches the live pages and opens an issue if a source errors, returns nothing, or its layout changed, so a broken extractor is noticed before news is missed.
 
 ## Layout
 
 - `cm.py` - the whole pipeline in one file
-- `tests/` - unit tests
+- `tests/` - unit tests, golden tests and saved pages
+- `.github/workflows/` - CI and the layout canary

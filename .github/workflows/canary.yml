@@ -1,0 +1,43 @@
+name: Layout canary
+# Fetches the live official pages and runs the extractors. If a source errors, comes back empty or
+# its layout changed, an issue is opened BEFORE the monitor silently misses news.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and extract live pages
+        run: |
+          mkdir -p /tmp/work /tmp/monitor
+          python3 -I cm.py fetch | tee fetch.txt
+          python3 -I cm.py list | tee list.txt
+      - name: Judge the result
+        id: judge
+        run: |
+          bad=0
+          grep -q '^PROBLEMS: none' list.txt || bad=1
+          grep -E '^S[1-7] .* extracted=0 ' list.txt && bad=1
+          echo "bad=$bad" >> "$GITHUB_OUTPUT"
+      - name: Open or update an issue when something is wrong
+        if: steps.judge.outputs.bad == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create canary --force --color D93F0B --description "Layout canary" || true
+          { echo "The layout canary found a problem at $(date -u +%FT%TZ)."; echo; echo '```'; cat fetch.txt; grep -E '^(S[1-7]|SITEMAP|PROBLEMS|RECON)' list.txt; echo '```'; } > body.md
+          n=$(gh issue list --label canary --state open --json number -q length)
+          if [ "$n" = "0" ]; then
+            gh issue create --title "Layout canary: a source looks broken" --label canary --body-file body.md
+          else
+            gh issue comment "$(gh issue list --label canary --state open --json number -q '.[0].number')" --body-file body.md
+          fi

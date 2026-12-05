@@ -15,6 +15,11 @@ SRC = {
 FEED = {4: 'https://claude.com/resources/articles/rss.xml', 5: 'https://code.claude.com/docs/en/changelog/rss.xml', 6: 'https://platform.claude.com/docs/en/release-notes/feed.xml', 7: 'https://status.claude.com/history.atom'}
 NS = {'a': 'http://www.w3.org/2005/Atom', 'c': 'http://purl.org/rss/1.0/modules/content/'}
 SITEMAP = 'https://www.anthropic.com/sitemap.xml'
+BASE = os.environ.get('CM_HOME') or '/tmp'  # test seam: where fetched pages and work files live
+MDIR = BASE + '/monitor'
+def utcnow():  # test seam: CM_NOW=2026-12-05T12:00:00Z freezes the clock
+    v = os.environ.get('CM_NOW')
+    return datetime.datetime.fromisoformat(v.replace('Z', '+00:00')) if v else datetime.datetime.now(datetime.timezone.utc)
 def clean(s):
     s = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', s, flags=re.S | re.I)
     s = re.sub(r'<[^>]+>', ' ', s)
@@ -29,7 +34,7 @@ def absu(base, href):
     if href.startswith('http'): return href.split('?')[0].rstrip('/')
     if href.startswith('#'): return base + href
     return (base + href).split('?')[0].rstrip('/')
-def rd(n): return open('/tmp/monitor/s%d.html' % n, encoding='utf-8', errors='ignore').read()
+def rd(n): return open(MDIR + '/s%d.html' % n, encoding='utf-8', errors='ignore').read()
 def jd(t):
     try: return json.loads('"' + t + '"')
     except Exception: return t
@@ -101,7 +106,7 @@ def p6():
     return out
 def feed(n):
     try:
-        r = ET.parse('/tmp/monitor/f%d.xml' % n).getroot(); out = []
+        r = ET.parse(MDIR + '/f%d.xml' % n).getroot(); out = []
         if r.tag.endswith('feed'):
             for e in r.findall('a:entry', NS):
                 d = (e.findtext('a:published', namespaces=NS) or '')[:10]; l = e.find('a:link', NS)
@@ -146,6 +151,12 @@ def build(today):
     RECON.update(recon); FEEDFAIL.extend(feedfail)
     return res
 def fetch(url, limit):
+    if os.environ.get('CM_OFFLINE'):  # test seam: serve saved pages from tests/fixtures/web/<sha1(url)>.gz, 404 otherwise
+        import gzip
+        d = os.environ.get('CM_FIXTURES') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'fixtures', 'web')
+        p = os.path.join(d, hashlib.sha1(url.encode()).hexdigest() + '.gz')
+        if os.path.exists(p): return '200', gzip.open(p).read().decode('utf-8', 'ignore')[:limit]
+        return '404', ''
     r = subprocess.run(['curl', '-sL', '-m', '25', '-A', 'Mozilla/5.0', '-w', '\n%{http_code}', url], capture_output=True)
     b = r.stdout; i = b.rfind(b'\n'); code = b[i + 1:].decode() if i >= 0 else '0'
     return code, b[:i][:limit].decode('utf-8', 'ignore')
@@ -277,7 +288,7 @@ def tag_item(source, title, text, raw=None, stage=None):
         if f in bf: add('Model', f, 'body')
     for v in sorted(bv): add('Model version', v, 'body')
     return out
-W = '/tmp/work/'
+W = BASE + '/work/'
 RECON, FEEDFAIL = {}, []
 def norm(x): return re.sub(r'\s+', ' ', x.strip().lower())
 def logged():
@@ -290,11 +301,11 @@ def logged():
     return keys, titles
 def cmd_fetch():
     from concurrent.futures import ThreadPoolExecutor
-    os.makedirs('/tmp/monitor', exist_ok=True)
+    os.makedirs(MDIR, exist_ok=True)
     def go(n):
         if n > 10:
-            m = n - 10; code, body = fetch(FEED[m], 1500000); open('/tmp/monitor/f%d.xml' % m, 'w', encoding='utf-8').write(body); return 'f%d' % m, code, len(body)
-        code, body = fetch(SRC[n][1], 1500000); open('/tmp/monitor/s%d.html' % n, 'w', encoding='utf-8').write(body); return str(n), code, len(body)
+            m = n - 10; code, body = fetch(FEED[m], 1500000); open(MDIR + '/f%d.xml' % m, 'w', encoding='utf-8').write(body); return 'f%d' % m, code, len(body)
+        code, body = fetch(SRC[n][1], 1500000); open(MDIR + '/s%d.html' % n, 'w', encoding='utf-8').write(body); return str(n), code, len(body)
     with ThreadPoolExecutor(6) as ex:
         st = {}
         for n, code, ln in ex.map(go, [1, 2, 3, 4, 5, 6, 14, 15, 16, 17]): print('%s http=%s bytes=%d' % (n if n[0] == 'f' else 'S' + n, code, ln)); st[n] = code
@@ -332,7 +343,7 @@ def sitemap_check(today, res):
             out.append(dict(date=pub, title=title or u, url=u, text='', origin='sitemap', source=SRC[sid][0], sid=sid)); info['added'] += 1
     return out, info
 def cmd_list():
-    today = datetime.datetime.now(datetime.timezone.utc).date(); res = build(today); allw = []
+    today = utcnow().date(); res = build(today); allw = []
     st = json.load(open(W + 'http.json')) if os.path.exists(W + 'http.json') else {}
     problems = []
     for n in range(1, 8):
@@ -398,7 +409,7 @@ def cmd_build(model):
     L = json.load(open(W + 'listing.json')); st = json.load(open(W + 'http.json')); items = json.load(open(W + 'new.json'))
     S = json.load(open(W + 'stories.json')) if os.path.exists(W + 'stories.json') else {}
     prev = json.load(open(W + 'prev.json')) if os.path.exists(W + 'prev.json') else {}
-    now = datetime.datetime.now(datetime.timezone.utc); out, unver = [], 0
+    now = utcnow(); out, unver = [], 0
     for e in items:
         g = S.get(e['id'], {}); txt = re.sub(r'\s+', ' ', e.get('text', '')); q = []
         for x in g.get('quotes', []):

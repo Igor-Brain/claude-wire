@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Model tagging unit tests
+        run: python3 -I tests/test_models.py
+      - name: Offline golden test (saved pages, frozen clock)
+        run: python3 -I tests/test_golden.py
+      - name: README checksum matches cm.py
+        run: python3 -I tests/test_sha.py
