@@ -3,13 +3,13 @@
 **The news desk for everything Claude.** One small Python script that watches the official Claude and Anthropic sources, finds what is genuinely new, tags it by fixed rules, and hands a clean, verified record to a dashboard. No model decides what counts as news or how it is tagged.
 
 ```
- 7 official sources ──► extract ──► dedupe ──► tag (rules) ──► verify quotes ──► run.json
+ 8 official sources ──► extract ──► dedupe ──► tag (rules) ──► verify quotes ──► run.json
  changelog · news · research · blog · Claude Code · Platform notes · status
 ```
 
 ## Why it exists
 
-Release notes, model launches, deprecations and incidents land on seven different pages. Reading them by hand is slow. Asking a model to read them is costly and can make things up. claude-wire does the reading with plain code, so the same input always gives the same output, and uses a model only for the parts that need prose.
+Release notes, model launches, deprecations and incidents land on eight different pages. Reading them by hand is slow. Asking a model to read them is costly and can make things up. claude-wire does the reading with plain code, so the same input always gives the same output, and uses a model only for the parts that need prose.
 
 ## What it does
 
@@ -64,7 +64,7 @@ curl -fsSL -o cm.py https://raw.githubusercontent.com/Igor-Brain/claude-wire/<co
 echo "<sha256>  cm.py" | sha256sum -c --status && echo SCRIPT_OK || echo SCRIPT_FAIL
 ```
 
-Current `cm.py` sha256: `baa27c104a2a3e7d67e9fbdfa0751a44695cee5cd840aa2aaa1979ec5e2254c0`
+Current `cm.py` sha256: `3ff847f0a6c0529a43ed2c3ba7c483c950d6fb700d27cec25e584522ae007d8e`
 
 ## Tests
 
@@ -75,6 +75,7 @@ python3 tests/test_sha.py      # the README checksum must equal the real sha256 
 python3 tests/test_gate.py     # an incomplete log must stop the run (STATE_INCOMPLETE) before any summary is written
 python3 tests/test_inline.py   # inline/cm_inline.py must equal what tools/make_inline.py generates
 python3 tests/test_reconcile.py # a page-only entry newer than the feed is feed lag, not a disagreement
+python3 tests/test_source8.py   # claude.dev blog (source 8): feed listing, story page, date check, gate tolerates a prev.json without s8
 ```
 
 The golden test runs the whole pipeline (`fetch`, `list`, `new`, `build`) on saved copies of the real pages in `tests/fixtures/web`, so a change to any extractor or tagging rule shows up as a reviewable diff in `tests/golden`. If a change is intended, run `python3 tests/make_golden.py` and review the diff. Pages that have no saved copy answer 404, which keeps runs deterministic.

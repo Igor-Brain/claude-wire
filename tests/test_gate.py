@@ -59,7 +59,7 @@ def full(prev):
     n = [l for l in out.splitlines() if l.startswith('NEW ')]
     return h, out, n
 h, out, n = full(dict({'s%d' % int(k): v['hash'] for k, v in g['res'].items()}, files=[F_BIG]))
-check('same hashes: all 7 sources skipped, NEW 0', 'SKIPPED_UNCHANGED_SOURCES [1, 2, 3, 4, 5, 6, 7]' in out and n == ['NEW 0'], out[-400:])
+check('same hashes: all 8 sources skipped, NEW 0', 'SKIPPED_UNCHANGED_SOURCES [1, 2, 3, 4, 5, 6, 7, 8]' in out and n == ['NEW 0'], out[-400:])
 h, out, n = full(dict({'s%d' % i: 'f' * 16 for i in range(1, 8)}, files=[F_BIG]))
 check('different hashes but every item logged: nothing new, nothing to summarise', n == ['NEW 0'], out[-400:])
 # the full pipeline run writes a gated file name

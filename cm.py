@@ -11,8 +11,12 @@ SRC = {
  5: ('Claude Code changelog', 'https://code.claude.com/docs/en/changelog', 'https://code.claude.com/docs/en/changelog'),
  6: ('Claude Platform release notes', 'https://platform.claude.com/docs/en/release-notes/overview', 'https://platform.claude.com/docs/en/release-notes/overview'),
  7: ('Claude status', 'https://status.claude.com/history', 'https://status.claude.com'),
+ 8: ('claude.dev blog', 'https://claude.dev/blog', 'https://claude.dev'),
 }
-FEED = {4: 'https://claude.com/resources/articles/rss.xml', 5: 'https://code.claude.com/docs/en/changelog/rss.xml', 6: 'https://platform.claude.com/docs/en/release-notes/feed.xml', 7: 'https://status.claude.com/history.atom'}
+FEED = {4: 'https://claude.com/resources/articles/rss.xml', 5: 'https://code.claude.com/docs/en/changelog/rss.xml', 6: 'https://platform.claude.com/docs/en/release-notes/feed.xml', 7: 'https://status.claude.com/history.atom', 8: 'https://claude.dev/rss.xml'}
+FEEDONLY = (7, 8)  # sources read from their feed alone (no page parser); the http key of their status is 'f<n>'
+SID = range(1, 9)
+STORY_PAGE = (1, 2, 3, 4, 8)  # sources whose item page is fetched for the story text and the date check
 NS = {'a': 'http://www.w3.org/2005/Atom', 'c': 'http://purl.org/rss/1.0/modules/content/'}
 SITEMAP = 'https://www.anthropic.com/sitemap.xml'
 BASE = os.environ.get('CM_HOME') or '/tmp'  # test seam: where fetched pages and work files live
@@ -138,13 +142,13 @@ def build(today):
     res = {}
     P = {1: p1, 2: lambda: merge(ptime(2, 'https://www.anthropic.com'), emb(2, 'https://www.anthropic.com', '/news/')), 3: lambda: merge(ptime(3, 'https://www.anthropic.com'), emb(3, 'https://www.anthropic.com', '/research/')), 4: p4, 5: p5, 6: p6}
     lo = (today - datetime.timedelta(days=7)).isoformat(); recon = {}; feedfail = []
-    for n in range(1, 8):
+    for n in SID:
         try: ents = [e for e in P[n]() if e['date']] if n in P else []
         except Exception as ex: ents = []; print('PARSE_ERROR', n, ex)
         if n in FEED:
             fe = feed(n)
             if fe is None or not fe: feedfail.append(n); fe = []
-            if n == 7: ents = fe
+            if n in FEEDONLY: ents = fe
             else: ents, recon[str(n)] = reconcile(n, ents, fe, lo, today.isoformat())
         for e in ents: e['source'] = SRC[n][0]; e['sid'] = n
         top = sorted(ents, key=lambda e: (e['date'], e['title']), reverse=True)[:30]
@@ -343,6 +347,7 @@ def state_gate():
         if not isinstance(pv, dict): errs.append('prev.json is missing or not a JSON object although cm-run files exist')
         else:
             bad = [k for k in ('s%d' % i for i in range(1, 8)) if not HEX16.match(str(pv.get(k, '')))]
+            if 's8' in pv and not HEX16.match(str(pv['s8'])): bad.append('s8')  # s8 (claude.dev) is absent from run files written before it was added
             if bad: errs.append('prev.json has no valid 16-character hash for ' + ', '.join(bad))
             if runs[-1][3]:
                 pf = pv.get('files'); lo = (utcnow() - datetime.timedelta(days=7)).strftime('%Y%m%dT%H%MZ')
@@ -375,7 +380,7 @@ def cmd_fetch():
         code, body = fetch(SRC[n][1], 1500000); open(MDIR + '/s%d.html' % n, 'w', encoding='utf-8').write(body); return str(n), code, len(body)
     with ThreadPoolExecutor(6) as ex:
         st = {}
-        for n, code, ln in ex.map(go, [1, 2, 3, 4, 5, 6, 14, 15, 16, 17]): print('%s http=%s bytes=%d' % (n if n[0] == 'f' else 'S' + n, code, ln)); st[n] = code
+        for n, code, ln in ex.map(go, [1, 2, 3, 4, 5, 6, 14, 15, 16, 17, 18]): print('%s http=%s bytes=%d' % (n if n[0] == 'f' else 'S' + n, code, ln)); st[n] = code
     json.dump(st, open(W + 'http.json', 'w'))
 def sitemap_check(today, res):
     from concurrent.futures import ThreadPoolExecutor
@@ -414,14 +419,14 @@ def cmd_list():
     today = utcnow().date(); res = build(today); allw = []
     st = json.load(open(W + 'http.json')) if os.path.exists(W + 'http.json') else {}
     problems = []
-    for n in range(1, 8):
+    for n in SID:
         r = res[n]; print('S%d %s extracted=%d in_window=%d hash=%s' % (n, SRC[n][0], r['all'], len(r['window']), r['hash']))
-        hk = 'f7' if n == 7 else str(n)
+        hk = 'f%d' % n if n in FEEDONLY else str(n)
         if not str(st.get(hk, '')).startswith('2'): problems.append('source %d http %s' % (n, st.get(hk)))
         elif r['all'] == 0: problems.append('source %d returned no entries (page layout may have changed)' % n)
         for e in r['window']: print('%d | %s | %s | %s | %s' % (n, e['date'], e['title'][:140], e['url'] or 'none', e['origin'])); allw.append(e)
     for k in sorted(RECON): print('RECON %s html_in_window=%d feed_in_window=%d only_html=%s only_feed=%s feed_lag=%s' % (k, RECON[k]['html'], RECON[k]['feed'], RECON[k]['only_html'], RECON[k]['only_feed'], RECON[k]['feed_lag']))
-    for n in (4, 5, 6, 7):
+    for n in (4, 5, 6, 7, 8):
         if not str(st.get('f%d' % n, '')).startswith('2'): problems.append('feed %d http %s' % (n, st.get('f%d' % n)))
     for n in FEEDFAIL: problems.append('feed %d empty or unreadable' % n)
     for k in RECON:
@@ -437,7 +442,7 @@ def cmd_new():
     L = json.load(open(W + 'listing.json')); prev = json.load(open(W + 'prev.json')) if os.path.exists(W + 'prev.json') else {}
     keys, titles = logged()
     skipped, cand, byk = [], [], 0
-    for n in range(1, 8):
+    for n in SID:
         r = L['res'][str(n)]
         if prev.get('s%d' % n) == r['hash']: skipped.append(n); continue
         for e in r['window']:
@@ -453,7 +458,7 @@ def cmd_new():
     items, mism = [], []
     for i, e in enumerate(cand):
         e = dict(e); e['id'] = 'i%d' % (len(items) + 1); e['status'] = 'cap'; e['verified'] = 'listing'
-        if i < 5 and e['url'] and e['sid'] in (1, 2, 3, 4):
+        if i < 5 and e['url'] and e['sid'] in STORY_PAGE:
             code, pub, txt, _t = item(e['url'])
             if pub and pub != e['date']: mism.append((e['title'], e['date'], pub)); continue
             e['text'] = txt[:6000]; e['verified'] = 'page' if code.startswith('2') and len(txt) > 200 else 'listing'; e['status'] = 'story'; e['page_date'] = pub
@@ -461,7 +466,7 @@ def cmd_new():
         elif i < 5: e['status'] = 'headline_only'; e['text'] = e.get('text', '')
         items.append(e)
     from concurrent.futures import ThreadPoolExecutor
-    need = [e for e in items if e['sid'] in (1, 2, 3, 4) and e['url'] and e['url'] not in RAWP][:40]
+    need = [e for e in items if e['sid'] in STORY_PAGE and e['url'] and e['url'] not in RAWP][:40]
     def tgt(e):
         try: return e['id'], item(e['url'])[2][:6000]
         except Exception: return e['id'], None
@@ -494,9 +499,9 @@ def cmd_build(model):
         out.append(dict(key=e['url'] or '%s::%s::%s' % (e['source'], e['date'], e['title']), source=e['source'], date=e['date'], title=e['title'], url=e['url'], verified=e['verified'], found_via=e.get('origin', ''),
             summary=dict(what_changed=g.get('what_changed', '') if ok else '', why_it_matters=g.get('why_it_matters', '') if ok else '', who_affected=g.get('who_affected', '') if ok else '', status='verified' if ok else e['status']),
             evidence=[dict(quote=x, url=e['url']) for x in q] if ok else [], tags=[list(x) for x in e['tags']] if e.get('tags') is not None else None))
-    sc = [dict(id=n, url=SRC[n][1], http=st.get('f7' if n == 7 else str(n)), feed_http=st.get('f%d' % n), extracted=len(L['res'][str(n)]['window']), hash=L['res'][str(n)]['hash'], skipped_unchanged=prev.get('s%d' % n) == L['res'][str(n)]['hash']) for n in range(1, 8)]
+    sc = [dict(id=n, url=SRC[n][1], http=st.get('f%d' % n if n in FEEDONLY else str(n)), feed_http=st.get('f%d' % n), extracted=len(L['res'][str(n)]['window']), hash=L['res'][str(n)]['hash'], skipped_unchanged=prev.get('s%d' % n) == L['res'][str(n)]['hash']) for n in SID]
     run = dict(run_at=now.strftime('%Y-%m-%dT%H:%M:%SZ'), model=model, sources_checked=sc, new_count=len(out), items=out,
-        health=dict(fetched=sum(1 for n in range(1, 8) if str(st.get('f7' if n == 7 else str(n), '')).startswith('2')), undated_skipped=0, unverified=unver, tagging=dict(rules='v2', items=len(out), tagged=sum(1 for o in out if o['tags']), untagged=sum(1 for o in out if o['tags'] == []), errors=sum(1 for o in out if o['tags'] is None)), problems=L.get('problems', []), sitemap=L.get('sitemap', {}), recon=L.get('recon', {}), hashes={'s%d' % n: L['res'][str(n)]['hash'] for n in range(1, 8)}, state=gate, state_files=gfiles))
+        health=dict(fetched=sum(1 for n in SID if str(st.get('f%d' % n if n in FEEDONLY else str(n), '')).startswith('2')), undated_skipped=0, unverified=unver, tagging=dict(rules='v2', items=len(out), tagged=sum(1 for o in out if o['tags']), untagged=sum(1 for o in out if o['tags'] == []), errors=sum(1 for o in out if o['tags'] is None)), problems=L.get('problems', []), sitemap=L.get('sitemap', {}), recon=L.get('recon', {}), hashes={'s%d' % n: L['res'][str(n)]['hash'] for n in SID}, state=gate, state_files=gfiles))
     txt = json.dumps(run, ensure_ascii=False, separators=(",", ":")); open(W + 'run.json', 'w', encoding='utf-8').write(txt)
     print('FILENAME cm-run-%s-n%d%s.json' % (now.strftime('%Y%m%dT%H%MZ'), len(out), '' if STATE_OPTIONAL else '-g1')); print('BYTES', len(txt.encode('utf-8'))); print(txt)
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 {
  "health": {
-  "fetched": 7,
+  "fetched": 8,
   "hashes": {
    "s1": "b49c943f37a3f29d",
    "s2": "3660aa0efbbe0bb1",
@@ -8,7 +8,8 @@
    "s4": "97da987b7df62a6e",
    "s5": "a50f3b8eb5a92576",
    "s6": "b8d2c618b5eb0ae9",
-   "s7": "56e3df1128798708"
+   "s7": "56e3df1128798708",
+   "s8": "562bdddffab77e32"
   },
   "problems": [],
   "recon": {
@@ -1303,6 +1304,15 @@
    "id": 7,
    "skipped_unchanged": false,
    "url": "https://status.claude.com/history"
+  },
+  {
+   "extracted": 0,
+   "feed_http": "200",
+   "hash": "562bdddffab77e32",
+   "http": "200",
+   "id": 8,
+   "skipped_unchanged": false,
+   "url": "https://claude.dev/blog"
   }
  ]
 }
