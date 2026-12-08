@@ -126,12 +126,14 @@ def reconcile(n, html_ents, feed_ents, lo, today):
     hu = set(e['url'] for e in html_ents if e['url']); fu = set(e['url'] for e in feed_ents if e['url'])
     inw = lambda e: lo <= e['date'] <= today
     only_html = [e for e in html_ents if inw(e) and e['url'] not in fu]; only_feed = [e for e in feed_ents if inw(e) and e['url'] not in hu]
+    fmax = max([e['date'] for e in feed_ents], default=None)  # a page-only entry newer than the feed's newest entry is feed lag, not a disagreement
+    feed_lag = [e for e in only_html if fmax and e['date'] > fmax]; only_html = [e for e in only_html if e not in feed_lag]
     by = dict((e['url'], e) for e in html_ents if e['url']); out = list(html_ents)
     for e in feed_ents:
         if e['url'] in by:
             if not by[e['url']].get('text') and e.get('text'): by[e['url']]['text'] = e['text']
         else: out.append(e)
-    return out, dict(html_total=len(html_ents), html=sum(1 for e in html_ents if inw(e)), feed=sum(1 for e in feed_ents if inw(e)), only_html=[e['title'][:60] for e in only_html], only_feed=[e['title'][:60] for e in only_feed])
+    return out, dict(html_total=len(html_ents), html=sum(1 for e in html_ents if inw(e)), feed=sum(1 for e in feed_ents if inw(e)), only_html=[e['title'][:60] for e in only_html], only_feed=[e['title'][:60] for e in only_feed], feed_lag=[e['title'][:60] for e in feed_lag])
 def build(today):
     res = {}
     P = {1: p1, 2: lambda: merge(ptime(2, 'https://www.anthropic.com'), emb(2, 'https://www.anthropic.com', '/news/')), 3: lambda: merge(ptime(3, 'https://www.anthropic.com'), emb(3, 'https://www.anthropic.com', '/research/')), 4: p4, 5: p5, 6: p6}
@@ -418,7 +420,7 @@ def cmd_list():
         if not str(st.get(hk, '')).startswith('2'): problems.append('source %d http %s' % (n, st.get(hk)))
         elif r['all'] == 0: problems.append('source %d returned no entries (page layout may have changed)' % n)
         for e in r['window']: print('%d | %s | %s | %s | %s' % (n, e['date'], e['title'][:140], e['url'] or 'none', e['origin'])); allw.append(e)
-    for k in sorted(RECON): print('RECON %s html_in_window=%d feed_in_window=%d only_html=%s only_feed=%s' % (k, RECON[k]['html'], RECON[k]['feed'], RECON[k]['only_html'], RECON[k]['only_feed']))
+    for k in sorted(RECON): print('RECON %s html_in_window=%d feed_in_window=%d only_html=%s only_feed=%s feed_lag=%s' % (k, RECON[k]['html'], RECON[k]['feed'], RECON[k]['only_html'], RECON[k]['only_feed'], RECON[k]['feed_lag']))
     for n in (4, 5, 6, 7):
         if not str(st.get('f%d' % n, '')).startswith('2'): problems.append('feed %d http %s' % (n, st.get('f%d' % n)))
     for n in FEEDFAIL: problems.append('feed %d empty or unreadable' % n)

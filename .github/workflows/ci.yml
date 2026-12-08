@@ -22,3 +22,5 @@ jobs:
         run: python3 -I tests/test_gate.py
       - name: Inline fallback matches cm.py
         run: python3 -I tests/test_inline.py
+      - name: Feed lag is not a disagreement
+        run: python3 -I tests/test_reconcile.py
