@@ -28,7 +28,7 @@ jobs:
         run: |
           bad=0
           grep -q '^PROBLEMS: none' list.txt || bad=1
-          if grep -E '^S[1-7] .* extracted=0 ' list.txt; then bad=1; fi
+          if grep -E '^S[1-8] .* extracted=0 ' list.txt; then bad=1; fi
           echo "bad=$bad" >> "$GITHUB_OUTPUT"
       - name: Open or update an issue when something is wrong
         if: steps.judge.outputs.bad == '1'
@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh label create canary --force --color D93F0B --description "Layout canary" || true
-          { echo "The layout canary found a problem at $(date -u +%FT%TZ)."; echo; echo '```'; cat fetch.txt; { grep -E '^(S[1-7]|SITEMAP|PROBLEMS|RECON|STATE_|Traceback)' list.txt || true; }; echo '```'; } > body.md
+          { echo "The layout canary found a problem at $(date -u +%FT%TZ)."; echo; echo '```'; cat fetch.txt; { grep -E '^(S[1-8]|SITEMAP|PROBLEMS|RECON|STATE_|Traceback)' list.txt || true; }; echo '```'; } > body.md
           n=$(gh issue list --label canary --state open --json number -q length)
           if [ "$n" = "0" ]; then
             gh issue create --title "Layout canary: a source looks broken" --label canary --body-file body.md
