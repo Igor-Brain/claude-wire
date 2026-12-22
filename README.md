@@ -64,7 +64,7 @@ curl -fsSL -o cm.py https://raw.githubusercontent.com/Igor-Brain/claude-wire/<co
 echo "<sha256>  cm.py" | sha256sum -c --status && echo SCRIPT_OK || echo SCRIPT_FAIL
 ```
 
-Current `cm.py` sha256: `6dc7710f5b2e93c169541085d6a6263dabae8ba9ee77294f439a0ed92d012d0b`
+Current `cm.py` sha256: `eb6a93e92a85f10e2849ace119610f3837ae104bcb8796b298a8e503ca9e5b0f`
 
 ## Tests
 

@@ -21,7 +21,7 @@ C, P = 'Claude changelog', 'Claude Platform release notes'
 for want, src, title, text in [
     (1, C, 'Thinking is always on in Claude Sonnet 5.6', ''), (1, C, 'Auto mode changes on February 16, 2027', ''), (1, P, 'TLS certificates are changing to P-384 keys', ''),
     (1, P, 'Structured outputs', 'Before you switch models, handle this stop reason'), (1, P, 'X', 'Requests that set it return a 400 error'), (1, P, 'X', 'You must migrate before May'),
-    (0, P, 'Rust SDK', 'Until version 1.0, minor releases can include breaking changes.'), (0, C, 'Project tags is now generally available', 'Tag your projects.'),
+    (1, P, 'Claude API calls from limited sandboxes', 'The Claude API has started to reject more calls'), (0, P, 'Rust SDK', 'Until version 1.0, minor releases can include breaking changes.'), (0, C, 'Project tags is now generally available', 'Tag your projects.'),
     (0, C, 'More voice languages', 'Voice now works in more languages.'), (0, 'Claude blog', 'Why teams no longer write tests', 'breaking changes'), (0, 'Claude Code changelog', '2.1.354', 'Fixed a bug: no longer works')]:
     check('action=%d: %s / %s' % (want, title, text[:40]), cm.needs_action(src, title, text) == bool(want))
 check('stage deprecated is always action needed', cm.needs_action(C, 'Old thing', '', 'deprecated'))
