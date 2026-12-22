@@ -39,7 +39,7 @@ Model tags cover **Opus, Sonnet, Haiku, Fable and Mythos**, plus a version tag w
 1. **Nothing invented.** Facts come from official pages only. Anything the script cannot confirm is left empty, not guessed.
 2. **Deterministic.** Same pages in, same record out. Tags and dedupe are code, not a model's opinion.
 3. **Fail loud.** A source that returns an error, an empty list or a changed layout is reported as a problem, never treated as "no news".
-4. **Cheap by design.** The expensive part is a model, so the script does everything it can without one.
+4. **Cheap by design.** The expensive part is a model, so the script does everything it can without one, and the model never copies data by hand.
 5. **No X/Twitter.** Official sources, plus one clearly labelled exception: the personal blog of Boris Cherny, creator of Claude Code. It is his own voice, not an Anthropic announcement.
 
 ## Run it
@@ -48,13 +48,12 @@ Python 3 standard library only, no installs.
 
 ```bash
 mkdir -p /tmp/work /tmp/monitor
-python3 cm.py fetch   # download sources into /tmp/monitor
-python3 cm.py list    # extract entries, print per-source counts and PROBLEMS
-python3 cm.py new     # find new items and tag them
-python3 cm.py build my-model-name   # write /tmp/work/run.json
+python3 cm.py run cm-run-<newest>.json   # read the log, download, count, print what is new
+# write /tmp/work/stories.json, then
+python3 cm.py build my-model-name        # writes the next cm-run-*.json and a cm-budget-*.json here
 ```
 
-To skip items you already logged, put a tab-separated `key<TAB>title` file at `/tmp/work/logged.txt`. Story text goes in `/tmp/work/stories.json` before `build`.
+Every run file carries a compact, checksummed log of what is already known (12-character hashes, last 10 days), so the next run needs only the newest file. Without a usable log the run stops. To look at the sources without a log: `CM_STATE_OPTIONAL=1 python3 cm.py fetch && CM_STATE_OPTIONAL=1 python3 cm.py list`.
 
 ## Fetch it safely (pinned)
 
@@ -65,7 +64,7 @@ curl -fsSL -o cm.py https://raw.githubusercontent.com/Igor-Brain/claude-wire/<co
 echo "<sha256>  cm.py" | sha256sum -c --status && echo SCRIPT_OK || echo SCRIPT_FAIL
 ```
 
-Current `cm.py` sha256: `46f6fb9e2c86415954fac38ec67306c349103de9c1fed986d32c39850436a447`
+Current `cm.py` sha256: `6dc7710f5b2e93c169541085d6a6263dabae8ba9ee77294f439a0ed92d012d0b`
 
 ## Tests
 
@@ -73,8 +72,7 @@ Current `cm.py` sha256: `46f6fb9e2c86415954fac38ec67306c349103de9c1fed986d32c398
 python3 tests/test_models.py   # model-family and version tagging, plus look-alikes that must not match
 python3 tests/test_golden.py   # offline run on saved pages with a frozen clock must equal tests/golden
 python3 tests/test_sha.py      # the README checksum must equal the real sha256 of cm.py
-python3 tests/test_gate.py     # an incomplete log must stop the run (STATE_INCOMPLETE) before any summary is written
-python3 tests/test_inline.py   # inline/cm_inline.py must equal what tools/make_inline.py generates
+python3 tests/test_state.py    # the log inside each run file: checked, merged, pruned; no usable log stops the run
 python3 tests/test_reconcile.py # a page-only entry newer than the feed is feed lag, not a disagreement
 python3 tests/test_source8.py   # claude.dev blog (source 8): feed listing, story page, date check, gate tolerates a prev.json without s8
 python3 tests/test_source9.py   # Boris Cherny's blog (source 9): same checks
@@ -87,7 +85,7 @@ Test seams (all off by default, behaviour is unchanged without them): `CM_HOME` 
 
 ## Automation
 
-- `.github/workflows/ci.yml` - runs the three tests on every push and pull request.
+- `.github/workflows/ci.yml` - runs all tests on every push and pull request.
 - `.github/workflows/canary.yml` - every 6 hours it fetches the live pages and opens an issue if a source errors, returns nothing, or its layout changed, so a broken extractor is noticed before news is missed.
 
 ## Layout

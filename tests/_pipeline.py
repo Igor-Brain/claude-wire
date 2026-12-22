@@ -1,24 +1,26 @@
 """Run cm.py offline on the saved fixtures with a frozen clock and return normalised outputs."""
-import hashlib, json, os, subprocess, sys, tempfile
+import hashlib, json, os, re, subprocess, sys, tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 NOW = '2026-12-05T12:00:00Z'
 
-MIN_FILE = 'cm-run-20261204T0000Z-n0.json'
-def write_state(home, files=(MIN_FILE,), logged='#FILE\t' + MIN_FILE + '\n', prev=None):
-    """Write what STEP 1 writes: files.txt, logged.txt, prev.json (None = valid minimal hashes that match nothing)."""
-    W = home + '/work/'
-    if files is not None: open(W + 'files.txt', 'w').write('\n'.join(files) + ('\n' if files else ''))
-    if logged is not None: open(W + 'logged.txt', 'w').write(logged)
-    if prev is None: prev = dict({'s%d' % i: '0' * 16 for i in range(1, 8)}, files=list(files or []))
-    if prev is not False: open(W + 'prev.json', 'w').write(json.dumps(prev))
+import importlib.util
+_sp = importlib.util.spec_from_file_location('cm', os.path.join(ROOT, 'cm.py')); cmod = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(cmod)
+H = {'s%d' % i: '%016x' % (i * 977) for i in range(1, 10)}
+def run_file(d, ts='20261204T0000Z', items=(), log=None, hashes=None, name=None, escaped=False):
+    """Write a run file the way the monitor finds it: plain, or as a saved Drive read (JSON with markdown-escaped fileContent)."""
+    items = [dict(i) for i in items]; days = cmod.item_rows(items) if log is None else log
+    j = dict(run_at='2026-12-04T00:00:00Z', items=items, health=dict(hashes=H if hashes is None else hashes))
+    if log is not False: j['log'] = dict(v=1, days=days, sum=cmod.log_sum(days))
+    name = name or 'cm-run-%s-n%d-g2.json' % (ts, len(items)); t = json.dumps(j, ensure_ascii=False)
+    if escaped: t = json.dumps(dict(fileContent=re.sub(r'([\\\\_\[\]*#<>!()])', r'\\\1', t), title=name))
+    p = os.path.join(d, 'saved-%s.txt' % ts if escaped else name); open(p, 'w', encoding='utf-8').write(t); return p
 
-def run(home=None, state=True):
+def run(home=None):
     home = home or tempfile.mkdtemp(prefix='cmw-')
     os.makedirs(home + '/work', exist_ok=True); os.makedirs(home + '/monitor', exist_ok=True)
-    if state: write_state(home)
-    env = dict(os.environ, CM_HOME=home, CM_NOW=NOW, CM_OFFLINE='1')
+    env = dict(os.environ, CM_HOME=home, CM_NOW=NOW, CM_OFFLINE='1', CM_OUT=home)
     env.pop('CM_FIXTURES', None)
-    for args in (['fetch'], ['list'], ['new'], ['build', 'test-model']):
+    for args in (['state', run_file(home)], ['fetch'], ['list'], ['new'], ['build', 'test-model']):
         r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'cm.py')] + args, env=env, capture_output=True, text=True, timeout=300)
         if r.returncode != 0: raise SystemExit('cm.py %s failed:\n%s' % (args[0], r.stderr[-2000:]))
     W = home + '/work/'

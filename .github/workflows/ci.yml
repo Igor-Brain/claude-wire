@@ -18,10 +18,8 @@ jobs:
         run: python3 -I tests/test_golden.py
       - name: README checksum matches cm.py
         run: python3 -I tests/test_sha.py
-      - name: Fail-closed log gate
-        run: python3 -I tests/test_gate.py
-      - name: Inline fallback matches cm.py
-        run: python3 -I tests/test_inline.py
+      - name: Fail-closed log
+        run: python3 -I tests/test_state.py
       - name: Feed lag is not a disagreement
         run: python3 -I tests/test_reconcile.py
       - name: Source 8 (claude.dev blog)
