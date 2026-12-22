@@ -3,8 +3,8 @@
 **The news desk for everything Claude.** One small Python script that watches the official Claude and Anthropic sources, finds what is genuinely new, tags it by fixed rules, and hands a clean, verified record to a dashboard. No model decides what counts as news or how it is tagged.
 
 ```
- 8 official sources ──► extract ──► dedupe ──► tag (rules) ──► verify quotes ──► run.json
- changelog · news · research · blog · Claude Code · Platform notes · status
+ 8 official sources + 1 engineer blog ──► extract ──► dedupe ──► tag (rules) ──► verify quotes ──► run.json
+ changelog · news · research · blog · Claude Code · Platform notes · status · claude.dev · borischerny.com
 ```
 
 ## Why it exists
@@ -15,7 +15,7 @@ Release notes, model launches, deprecations and incidents land on eight differen
 
 | Stage | What happens | Model needed? |
 |---|---|---|
-| Fetch | Pulls 6 pages, 4 feeds and the Anthropic sitemap | No |
+| Fetch | Pulls 6 pages, 6 feeds and the Anthropic sitemap | No |
 | Extract | Parses entries, dates, titles and links from page, feed and embedded data, and cross-checks page against feed | No |
 | Dedupe | Skips anything already logged, and skips unchanged sources by hash | No |
 | Tag | Model family, model version, release signal, surface, plan, product, research area, stage | No |
@@ -39,7 +39,7 @@ Model tags cover **Opus, Sonnet, Haiku, Fable and Mythos**, plus a version tag w
 2. **Deterministic.** Same pages in, same record out. Tags and dedupe are code, not a model's opinion.
 3. **Fail loud.** A source that returns an error, an empty list or a changed layout is reported as a problem, never treated as "no news".
 4. **Cheap by design.** The expensive part is a model, so the script does everything it can without one.
-5. **No X/Twitter.** Official sources only.
+5. **No X/Twitter.** Official sources, plus one clearly labelled exception: the personal blog of Boris Cherny, creator of Claude Code. It is his own voice, not an Anthropic announcement.
 
 ## Run it
 
@@ -64,7 +64,7 @@ curl -fsSL -o cm.py https://raw.githubusercontent.com/Igor-Brain/claude-wire/<co
 echo "<sha256>  cm.py" | sha256sum -c --status && echo SCRIPT_OK || echo SCRIPT_FAIL
 ```
 
-Current `cm.py` sha256: `3ff847f0a6c0529a43ed2c3ba7c483c950d6fb700d27cec25e584522ae007d8e`
+Current `cm.py` sha256: `70d79ac19af43900bbe6399d69d081ecb5e8c991151c2b7753a01bc844764638`
 
 ## Tests
 
@@ -76,6 +76,7 @@ python3 tests/test_gate.py     # an incomplete log must stop the run (STATE_INCO
 python3 tests/test_inline.py   # inline/cm_inline.py must equal what tools/make_inline.py generates
 python3 tests/test_reconcile.py # a page-only entry newer than the feed is feed lag, not a disagreement
 python3 tests/test_source8.py   # claude.dev blog (source 8): feed listing, story page, date check, gate tolerates a prev.json without s8
+python3 tests/test_source9.py   # Boris Cherny's blog (source 9): same checks
 ```
 
 The golden test runs the whole pipeline (`fetch`, `list`, `new`, `build`) on saved copies of the real pages in `tests/fixtures/web`, so a change to any extractor or tagging rule shows up as a reviewable diff in `tests/golden`. If a change is intended, run `python3 tests/make_golden.py` and review the diff. Pages that have no saved copy answer 404, which keeps runs deterministic.

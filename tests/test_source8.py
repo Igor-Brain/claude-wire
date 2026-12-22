@@ -21,7 +21,7 @@ check('both Dec 8 posts are listed with their URLs', '8 | 2026-12-08 | Unhobblin
 rc, out = cm('new'); items = [e for e in json.load(open(W + 'new.json')) if e['sid'] == 8]
 check('new: both items are stories verified on the page, none dropped for a date mismatch', rc == 0 and len(items) == 2 and all(e['status'] == 'story' and e['verified'] == 'page' and len(e['text']) > 200 for e in items) and 'DATE_MISMATCH_DROPPED []' in out, out[-500:])
 rc, out = cm('build', 'test-model'); run = json.load(open(W + 'run.json'))
-check('build: sources_checked has 8 entries, id 8 is claude.dev with its feed status', rc == 0 and [s['id'] for s in run['sources_checked']] == list(range(1, 9)) and run['sources_checked'][7]['http'] == '200' and run['sources_checked'][7]['url'] == 'https://claude.dev/blog', out[-400:])
+check('build: sources_checked lists every source, id 8 is claude.dev with its feed status', rc == 0 and [s['id'] for s in run['sources_checked']] == list(range(1, 10)) and run['sources_checked'][7]['http'] == '200' and run['sources_checked'][7]['url'] == 'https://claude.dev/blog', out[-400:])
 check('build: hashes include s8, source 8 is fetched and raises no problem (the other sources have no fixtures here)', 's8' in run['health']['hashes'] and run['health']['fetched'] == 1 and not [x for x in run['health']['problems'] if 'source 8' in x or 'feed 8' in x], json.dumps(run['health'])[:400])
 check('build: items carry the claude.dev blog source name', {i['source'] for i in run['items'] if 'claude.dev' in (i['url'] or '')} == {'claude.dev blog'})
 # a prev.json carrying a malformed s8 must still fail closed

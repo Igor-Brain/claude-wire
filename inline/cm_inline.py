@@ -12,11 +12,12 @@ SRC = {
  6: ('Claude Platform release notes', 'https://platform.claude.com/docs/en/release-notes/overview', 'https://platform.claude.com/docs/en/release-notes/overview'),
  7: ('Claude status', 'https://status.claude.com/history', 'https://status.claude.com'),
  8: ('claude.dev blog', 'https://claude.dev/blog', 'https://claude.dev'),
+ 9: ('Boris Cherny blog', 'https://borischerny.com', 'https://borischerny.com'),  # personal blog of Claude Code's creator, not an official Anthropic page
 }
-FEED = {4: 'https://claude.com/resources/articles/rss.xml', 5: 'https://code.claude.com/docs/en/changelog/rss.xml', 6: 'https://platform.claude.com/docs/en/release-notes/feed.xml', 7: 'https://status.claude.com/history.atom', 8: 'https://claude.dev/rss.xml'}
-FEEDONLY = (7, 8)  # sources read from their feed alone (no page parser); the http key of their status is 'f<n>'
-SID = range(1, 9)
-STORY_PAGE = (1, 2, 3, 4, 8)  # sources whose item page is fetched for the story text and the date check
+FEED = {4: 'https://claude.com/resources/articles/rss.xml', 5: 'https://code.claude.com/docs/en/changelog/rss.xml', 6: 'https://platform.claude.com/docs/en/release-notes/feed.xml', 7: 'https://status.claude.com/history.atom', 8: 'https://claude.dev/rss.xml', 9: 'https://borischerny.com/feed.xml'}
+FEEDONLY = (7, 8, 9)  # sources read from their feed alone (no page parser); the http key of their status is 'f<n>'
+SID = range(1, 10)
+STORY_PAGE = (1, 2, 3, 4, 8, 9)  # sources whose item page is fetched for the story text and the date check
 NS = {'a': 'http://www.w3.org/2005/Atom', 'c': 'http://purl.org/rss/1.0/modules/content/'}
 SITEMAP = 'https://www.anthropic.com/sitemap.xml'
 def clean(s):
@@ -336,7 +337,7 @@ def state_gate():
         if not isinstance(pv, dict): errs.append('prev.json is missing or not a JSON object although cm-run files exist')
         else:
             bad = [k for k in ('s%d' % i for i in range(1, 8)) if not HEX16.match(str(pv.get(k, '')))]
-            if 's8' in pv and not HEX16.match(str(pv['s8'])): bad.append('s8')  # s8 (claude.dev) is absent from run files written before it was added
+            bad += [k for k in ('s8', 's9') if k in pv and not HEX16.match(str(pv[k]))]  # absent from run files written before these sources were added
             if bad: errs.append('prev.json has no valid 16-character hash for ' + ', '.join(bad))
             if runs[-1][3]:
                 pf = pv.get('files'); lo = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).strftime('%Y%m%dT%H%MZ')
@@ -369,7 +370,7 @@ def cmd_fetch():
         code, body = fetch(SRC[n][1], 1500000); open('/tmp/monitor/' + 's%d.html' % n, 'w', encoding='utf-8').write(body); return str(n), code, len(body)
     with ThreadPoolExecutor(6) as ex:
         st = {}
-        for n, code, ln in ex.map(go, [1, 2, 3, 4, 5, 6, 14, 15, 16, 17, 18]): print('%s http=%s bytes=%d' % (n if n[0] == 'f' else 'S' + n, code, ln)); st[n] = code
+        for n, code, ln in ex.map(go, [1, 2, 3, 4, 5, 6, 14, 15, 16, 17, 18, 19]): print('%s http=%s bytes=%d' % (n if n[0] == 'f' else 'S' + n, code, ln)); st[n] = code
     json.dump(st, open(W + 'http.json', 'w'))
 def sitemap_check(today, res):
     from concurrent.futures import ThreadPoolExecutor
@@ -415,7 +416,7 @@ def cmd_list():
         elif r['all'] == 0: problems.append('source %d returned no entries (page layout may have changed)' % n)
         for e in r['window']: print('%d | %s | %s | %s | %s' % (n, e['date'], e['title'][:140], e['url'] or 'none', e['origin'])); allw.append(e)
     for k in sorted(RECON): print('RECON %s html_in_window=%d feed_in_window=%d only_html=%s only_feed=%s feed_lag=%s' % (k, RECON[k]['html'], RECON[k]['feed'], RECON[k]['only_html'], RECON[k]['only_feed'], RECON[k]['feed_lag']))
-    for n in (4, 5, 6, 7, 8):
+    for n in (4, 5, 6, 7, 8, 9):
         if not str(st.get('f%d' % n, '')).startswith('2'): problems.append('feed %d http %s' % (n, st.get('f%d' % n)))
     for n in FEEDFAIL: problems.append('feed %d empty or unreadable' % n)
     for k in RECON:

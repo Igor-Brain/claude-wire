@@ -1,6 +1,6 @@
 {
  "health": {
-  "fetched": 8,
+  "fetched": 9,
   "hashes": {
    "s1": "b49c943f37a3f29d",
    "s2": "3660aa0efbbe0bb1",
@@ -9,7 +9,8 @@
    "s5": "a50f3b8eb5a92576",
    "s6": "b8d2c618b5eb0ae9",
    "s7": "56e3df1128798708",
-   "s8": "562bdddffab77e32"
+   "s8": "562bdddffab77e32",
+   "s9": "5f899b7508e264ca"
   },
   "problems": [],
   "recon": {
@@ -1313,6 +1314,15 @@
    "id": 8,
    "skipped_unchanged": false,
    "url": "https://claude.dev/blog"
+  },
+  {
+   "extracted": 0,
+   "feed_http": "200",
+   "hash": "5f899b7508e264ca",
+   "http": "200",
+   "id": 9,
+   "skipped_unchanged": false,
+   "url": "https://borischerny.com"
   }
  ]
 }
