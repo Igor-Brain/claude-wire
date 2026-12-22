@@ -28,3 +28,5 @@ jobs:
         run: python3 -I tests/test_source8.py
       - name: Source 9 (Boris Cherny blog)
         run: python3 -I tests/test_source9.py
+      - name: Ranking, duplicates and action tags
+        run: python3 -I tests/test_ranking.py

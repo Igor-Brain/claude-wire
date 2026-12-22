@@ -20,7 +20,8 @@
     "html": 6,
     "html_total": 10,
     "only_feed": [],
-    "only_html": []
+    "only_html": [],
+    "page_omits": []
    },
    "5": {
     "feed": 5,
@@ -28,7 +29,8 @@
     "html": 5,
     "html_total": 69,
     "only_feed": [],
-    "only_html": []
+    "only_html": [],
+    "page_omits": []
    },
    "6": {
     "feed": 7,
@@ -36,7 +38,8 @@
     "html": 7,
     "html_total": 26,
     "only_feed": [],
-    "only_html": []
+    "only_html": [],
+    "page_omits": []
    }
   },
   "sitemap": {
@@ -61,14 +64,409 @@
   "tagging": {
    "errors": 0,
    "items": 39,
-   "rules": "v2",
+   "rules": "v3",
    "tagged": 31,
    "untagged": 8
   },
   "undated_skipped": 0,
-  "unverified": 34
+  "unverified": 31
  },
  "items": [
+  {
+   "date": "2026-11-30",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/claude-sonnet-4-5-retired",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Product",
+     "Claude Platform",
+     "label"
+    ],
+    [
+     "Model",
+     "Sonnet",
+     "label"
+    ],
+    [
+     "Department",
+     "Engineering",
+     "label"
+    ],
+    [
+     "Account type",
+     "API",
+     "label"
+    ],
+    [
+     "Stage",
+     "Deprecated",
+     "label"
+    ],
+    [
+     "Release signal",
+     "Model retirement",
+     "mentioned"
+    ],
+    [
+     "Action",
+     "Action needed",
+     "mentioned"
+    ],
+    [
+     "Model version",
+     "Sonnet 4.5",
+     "body"
+    ],
+    [
+     "Model version",
+     "Sonnet 5.5",
+     "body"
+    ]
+   ],
+   "title": "Claude Sonnet 4.5 is now retired",
+   "url": "https://claude.com/changelog/claude-sonnet-4-5-retired",
+   "verified": "page"
+  },
+  {
+   "date": "2026-11-30",
+   "evidence": [],
+   "found_via": "entry heading",
+   "key": "https://platform.claude.com/docs/en/release-notes/overview#claude-sonnet-4-5-retirement",
+   "source": "Claude Platform release notes",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Model",
+     "Sonnet",
+     "mentioned"
+    ],
+    [
+     "Release signal",
+     "Model retirement",
+     "mentioned"
+    ],
+    [
+     "Action",
+     "Action needed",
+     "mentioned"
+    ],
+    [
+     "Account type",
+     "API",
+     "source"
+    ],
+    [
+     "Model version",
+     "Sonnet 4.5",
+     "body"
+    ],
+    [
+     "Model version",
+     "Sonnet 5.5",
+     "body"
+    ]
+   ],
+   "title": "Claude Sonnet 4.5 retirement",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview#claude-sonnet-4-5-retirement",
+   "verified": "page"
+  },
+  {
+   "date": "2026-12-02",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+   "source": "Anthropic news",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [],
+   "title": "Joint statement on transition to post-quantum cryptography",
+   "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+   "verified": "page"
+  },
+  {
+   "date": "2026-12-02",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/control-claude-mobile-access",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Generally available",
+     "label"
+    ]
+   ],
+   "title": "Control mobile app access for your organization",
+   "url": "https://claude.com/changelog/control-claude-mobile-access",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-02",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/sensitivity-label-blocking-generally-available",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Generally available",
+     "label"
+    ]
+   ],
+   "title": "Block files and email by sensitivity label, now generally available",
+   "url": "https://claude.com/changelog/sensitivity-label-blocking-generally-available",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-01",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/claude-comes-to-apple-watch",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Generally available",
+     "label"
+    ]
+   ],
+   "title": "Claude is now available on Apple Watch",
+   "url": "https://claude.com/changelog/claude-comes-to-apple-watch",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-01",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/claude-auto-connect-is-generally-available",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Generally available",
+     "label"
+    ]
+   ],
+   "title": "Claude auto-connect is now generally available",
+   "url": "https://claude.com/changelog/claude-auto-connect-is-generally-available",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-11-30",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/plugins-page-reaches-team-enterprise",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Generally available",
+     "label"
+    ]
+   ],
+   "title": "Plugins page starts rolling out to Team plans",
+   "url": "https://claude.com/changelog/plugins-page-reaches-team-enterprise",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-04",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/inference-hooks-check-uploaded-files",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Product",
+     "Claude",
+     "label"
+    ],
+    [
+     "Feature",
+     "Security and compliance",
+     "label"
+    ],
+    [
+     "Department",
+     "Security",
+     "label"
+    ],
+    [
+     "Account type",
+     "Enterprise",
+     "label"
+    ],
+    [
+     "Stage",
+     "Beta",
+     "label"
+    ]
+   ],
+   "title": "Inference hooks can now check uploaded files",
+   "url": "https://claude.com/changelog/inference-hooks-check-uploaded-files",
+   "verified": "page"
+  },
+  {
+   "date": "2026-12-03",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/manage-claude-platform-with-terraform",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Beta",
+     "label"
+    ]
+   ],
+   "title": "Manage the Claude Platform with Terraform",
+   "url": "https://claude.com/changelog/manage-claude-platform-with-terraform",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-02",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/claude-science-moving-into-claude",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Beta",
+     "label"
+    ]
+   ],
+   "title": "Access to Claude Science is moving into Claude",
+   "url": "https://claude.com/changelog/claude-science-moving-into-claude",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-01",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/claude-managed-agents-on-amazon-bedrock",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Beta",
+     "label"
+    ]
+   ],
+   "title": "Claude Managed Agents for Amazon Bedrock is now available in beta",
+   "url": "https://claude.com/changelog/claude-managed-agents-on-amazon-bedrock",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-01",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/claude-design-has-moved-into-claude",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [],
+   "title": "Claude Design has moved into Claude",
+   "url": "https://claude.com/changelog/claude-design-has-moved-into-claude",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-11-30",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/changelog/claude-projects-beta-team-enterprise",
+   "source": "Claude changelog",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Stage",
+     "Beta",
+     "label"
+    ]
+   ],
+   "title": "Projects is now in beta on Team and Enterprise",
+   "url": "https://claude.com/changelog/claude-projects-beta-team-enterprise",
+   "verified": "listing"
+  },
   {
    "date": "2026-12-04",
    "evidence": [],
@@ -143,11 +541,96 @@
    "verified": "page"
   },
   {
-   "date": "2026-12-04",
+   "date": "2026-12-03",
    "evidence": [],
    "found_via": "entry block",
-   "key": "https://claude.com/changelog/inference-hooks-check-uploaded-files",
-   "source": "Claude changelog",
+   "key": "https://www.anthropic.com/research/2026-midterms",
+   "source": "Anthropic research",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [],
+   "title": "Looking back on the 2026 midterms",
+   "url": "https://www.anthropic.com/research/2026-midterms",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-03",
+   "evidence": [],
+   "found_via": "embedded data",
+   "key": "https://www.anthropic.com/research/honeytokens",
+   "source": "Anthropic research",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [],
+   "title": "Containing AI agents with honeytokens",
+   "url": "https://www.anthropic.com/research/honeytokens",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-02",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://www.anthropic.com/research/wellbeing-ai-use",
+   "source": "Anthropic research",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [],
+   "title": "Wellbeing and AI use: A study of 2,000 Claude users",
+   "url": "https://www.anthropic.com/research/wellbeing-ai-use",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-02",
+   "evidence": [],
+   "found_via": "embedded data",
+   "key": "https://www.anthropic.com/research/finding-logic-bugs",
+   "source": "Anthropic research",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [],
+   "title": "Finding logic bugs without general-purpose bug oracles",
+   "url": "https://www.anthropic.com/research/finding-logic-bugs",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-11-30",
+   "evidence": [],
+   "found_via": "embedded data",
+   "key": "https://www.anthropic.com/research/server-firmware-vulnerability",
+   "source": "Anthropic research",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [],
+   "title": "Finding and fixing an 18-year-old vulnerability in server firmware",
+   "url": "https://www.anthropic.com/research/server-firmware-vulnerability",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-11-30",
+   "evidence": [],
+   "found_via": "entry heading",
+   "key": "https://platform.claude.com/docs/en/release-notes/overview#fast-mode-claude-opus-4-8-removal",
+   "source": "Claude Platform release notes",
    "summary": {
     "status": "headline_only",
     "what_changed": "",
@@ -156,33 +639,28 @@
    },
    "tags": [
     [
-     "Product",
-     "Claude",
-     "label"
-    ],
-    [
-     "Feature",
-     "Security and compliance",
-     "label"
-    ],
-    [
-     "Department",
-     "Security",
-     "label"
+     "Model",
+     "Opus",
+     "mentioned"
     ],
     [
      "Account type",
-     "Enterprise",
-     "label"
+     "API",
+     "source"
     ],
     [
-     "Stage",
-     "Beta",
-     "label"
+     "Model version",
+     "Opus 4.8",
+     "body"
+    ],
+    [
+     "Model version",
+     "Opus 5.5",
+     "body"
     ]
    ],
-   "title": "Inference hooks can now check uploaded files",
-   "url": "https://claude.com/changelog/inference-hooks-check-uploaded-files",
+   "title": "Fast mode removal for Claude Opus 4.8",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview#fast-mode-claude-opus-4-8-removal",
    "verified": "page"
   },
   {
@@ -209,61 +687,33 @@
    "verified": "page"
   },
   {
-   "date": "2026-12-04",
-   "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://code.claude.com/docs/en/changelog#2-1-337",
-   "source": "Claude Code changelog",
-   "summary": {
-    "status": "headline_only",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Surface",
-     "CLI",
-     "source"
-    ]
-   ],
-   "title": "2.1.337",
-   "url": "https://code.claude.com/docs/en/changelog#2-1-337",
-   "verified": "page"
-  },
-  {
-   "date": "2026-12-03",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/resources/articles/understanding-the-business-value-of-claude-code",
-   "source": "Claude blog",
-   "summary": {
-    "status": "headline_only",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Product",
-     "Claude Code",
-     "label"
-    ],
-    [
-     "Account type",
-     "Enterprise",
-     "mentioned"
-    ]
-   ],
-   "title": "Understanding the business value of Claude Code",
-   "url": "https://claude.com/resources/articles/understanding-the-business-value-of-claude-code",
-   "verified": "page"
-  },
-  {
    "date": "2026-12-03",
    "evidence": [],
    "found_via": "entry heading",
    "key": "https://platform.claude.com/docs/en/release-notes/overview#terraform-provider",
+   "source": "Claude Platform release notes",
+   "summary": {
+    "status": "headline_only",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Account type",
+     "API",
+     "source"
+    ]
+   ],
+   "title": "Terraform provider",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview#terraform-provider",
+   "verified": "page"
+  },
+  {
+   "date": "2026-12-01",
+   "evidence": [],
+   "found_via": "entry heading",
+   "key": "https://platform.claude.com/docs/en/release-notes/overview#claude-managed-agents-for-amazon-bedrock",
    "source": "Claude Platform release notes",
    "summary": {
     "status": "cap",
@@ -278,16 +728,16 @@
      "source"
     ]
    ],
-   "title": "Terraform provider",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview#terraform-provider",
+   "title": "Claude Managed Agents for Amazon Bedrock",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview#claude-managed-agents-for-amazon-bedrock",
    "verified": "listing"
   },
   {
-   "date": "2026-12-03",
+   "date": "2026-11-30",
    "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/manage-claude-platform-with-terraform",
-   "source": "Claude changelog",
+   "found_via": "entry heading",
+   "key": "https://platform.claude.com/docs/en/release-notes/overview#compliance-api-new-projects-experience",
+   "source": "Claude Platform release notes",
    "summary": {
     "status": "cap",
     "what_changed": "",
@@ -296,21 +746,54 @@
    },
    "tags": [
     [
-     "Stage",
-     "Beta",
-     "label"
+     "Account type",
+     "Enterprise",
+     "mentioned"
+    ],
+    [
+     "Account type",
+     "API",
+     "source"
     ]
    ],
-   "title": "Manage the Claude Platform with Terraform",
-   "url": "https://claude.com/changelog/manage-claude-platform-with-terraform",
+   "title": "The new projects experience in the Compliance API",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview#compliance-api-new-projects-experience",
    "verified": "listing"
   },
   {
-   "date": "2026-12-03",
+   "date": "2026-11-30",
    "evidence": [],
-   "found_via": "entry block",
-   "key": "https://www.anthropic.com/research/2026-midterms",
-   "source": "Anthropic research",
+   "found_via": "entry heading",
+   "key": "https://platform.claude.com/docs/en/release-notes/overview#analytics-api-new-projects-experience",
+   "source": "Claude Platform release notes",
+   "summary": {
+    "status": "cap",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Account type",
+     "Enterprise",
+     "mentioned"
+    ],
+    [
+     "Account type",
+     "API",
+     "source"
+    ]
+   ],
+   "title": "The new projects experience in the Claude Enterprise Analytics API",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview#analytics-api-new-projects-experience",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-02",
+   "evidence": [],
+   "found_via": "feed",
+   "key": "https://status.claude.com/incidents/fm226sc92blq",
+   "source": "Claude status",
    "summary": {
     "status": "cap",
     "what_changed": "",
@@ -318,25 +801,54 @@
     "why_it_matters": ""
    },
    "tags": [],
-   "title": "Looking back on the 2026 midterms",
-   "url": "https://www.anthropic.com/research/2026-midterms",
+   "title": "Delays in the arrival of purchased Claude credits",
+   "url": "https://status.claude.com/incidents/fm226sc92blq",
    "verified": "listing"
   },
   {
-   "date": "2026-12-03",
+   "date": "2026-11-30",
    "evidence": [],
-   "found_via": "embedded data",
-   "key": "https://www.anthropic.com/research/honeytokens",
-   "source": "Anthropic research",
+   "found_via": "feed",
+   "key": "https://status.claude.com/incidents/3vbyqgnswwxq",
+   "source": "Claude status",
    "summary": {
     "status": "cap",
     "what_changed": "",
     "who_affected": "",
     "why_it_matters": ""
    },
-   "tags": [],
-   "title": "Containing AI agents with honeytokens",
-   "url": "https://www.anthropic.com/research/honeytokens",
+   "tags": [
+    [
+     "Surface",
+     "Microsoft 365",
+     "mentioned"
+    ]
+   ],
+   "title": "Claude for Microsoft 365 add-in missing for some users",
+   "url": "https://status.claude.com/incidents/3vbyqgnswwxq",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-04",
+   "evidence": [],
+   "found_via": "entry heading",
+   "key": "https://code.claude.com/docs/en/changelog#2-1-337",
+   "source": "Claude Code changelog",
+   "summary": {
+    "status": "cap",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Surface",
+     "CLI",
+     "source"
+    ]
+   ],
+   "title": "2.1.337",
+   "url": "https://code.claude.com/docs/en/changelog#2-1-337",
    "verified": "listing"
   },
   {
@@ -386,20 +898,87 @@
    "verified": "listing"
   },
   {
-   "date": "2026-12-02",
+   "date": "2026-12-01",
    "evidence": [],
-   "found_via": "entry block",
-   "key": "https://www.anthropic.com/research/wellbeing-ai-use",
-   "source": "Anthropic research",
+   "found_via": "entry heading",
+   "key": "https://code.claude.com/docs/en/changelog#2-1-334",
+   "source": "Claude Code changelog",
    "summary": {
     "status": "cap",
     "what_changed": "",
     "who_affected": "",
     "why_it_matters": ""
    },
-   "tags": [],
-   "title": "Wellbeing and AI use: A study of 2,000 Claude users",
-   "url": "https://www.anthropic.com/research/wellbeing-ai-use",
+   "tags": [
+    [
+     "Surface",
+     "CLI",
+     "source"
+    ],
+    [
+     "Model",
+     "Haiku",
+     "body"
+    ],
+    [
+     "Model version",
+     "Haiku 5.5",
+     "body"
+    ]
+   ],
+   "title": "2.1.334",
+   "url": "https://code.claude.com/docs/en/changelog#2-1-334",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-11-30",
+   "evidence": [],
+   "found_via": "entry heading",
+   "key": "https://code.claude.com/docs/en/changelog#2-1-333",
+   "source": "Claude Code changelog",
+   "summary": {
+    "status": "cap",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Surface",
+     "CLI",
+     "source"
+    ]
+   ],
+   "title": "2.1.333",
+   "url": "https://code.claude.com/docs/en/changelog#2-1-333",
+   "verified": "listing"
+  },
+  {
+   "date": "2026-12-03",
+   "evidence": [],
+   "found_via": "entry block",
+   "key": "https://claude.com/resources/articles/understanding-the-business-value-of-claude-code",
+   "source": "Claude blog",
+   "summary": {
+    "status": "cap",
+    "what_changed": "",
+    "who_affected": "",
+    "why_it_matters": ""
+   },
+   "tags": [
+    [
+     "Product",
+     "Claude Code",
+     "label"
+    ],
+    [
+     "Account type",
+     "Enterprise",
+     "mentioned"
+    ]
+   ],
+   "title": "Understanding the business value of Claude Code",
+   "url": "https://claude.com/resources/articles/understanding-the-business-value-of-claude-code",
    "verified": "listing"
   },
   {
@@ -527,80 +1106,6 @@
    "date": "2026-12-02",
    "evidence": [],
    "found_via": "entry block",
-   "key": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
-   "source": "Anthropic news",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [],
-   "title": "Joint statement on transition to post-quantum cryptography",
-   "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-02",
-   "evidence": [],
-   "found_via": "embedded data",
-   "key": "https://www.anthropic.com/research/finding-logic-bugs",
-   "source": "Anthropic research",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [],
-   "title": "Finding logic bugs without general-purpose bug oracles",
-   "url": "https://www.anthropic.com/research/finding-logic-bugs",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-02",
-   "evidence": [],
-   "found_via": "feed",
-   "key": "https://status.claude.com/incidents/fm226sc92blq",
-   "source": "Claude status",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [],
-   "title": "Delays in the arrival of purchased Claude credits",
-   "url": "https://status.claude.com/incidents/fm226sc92blq",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-02",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/control-claude-mobile-access",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Generally available",
-     "label"
-    ]
-   ],
-   "title": "Control mobile app access for your organization",
-   "url": "https://claude.com/changelog/control-claude-mobile-access",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-02",
-   "evidence": [],
-   "found_via": "entry block",
    "key": "https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock",
    "source": "Claude blog",
    "summary": {
@@ -618,194 +1123,6 @@
    ],
    "title": "Claude Managed Agents for Amazon Bedrock is now available in public preview",
    "url": "https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-02",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/sensitivity-label-blocking-generally-available",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Generally available",
-     "label"
-    ]
-   ],
-   "title": "Block files and email by sensitivity label, now generally available",
-   "url": "https://claude.com/changelog/sensitivity-label-blocking-generally-available",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-02",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/claude-science-moving-into-claude",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Beta",
-     "label"
-    ]
-   ],
-   "title": "Access to Claude Science is moving into Claude",
-   "url": "https://claude.com/changelog/claude-science-moving-into-claude",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-01",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/claude-comes-to-apple-watch",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Generally available",
-     "label"
-    ]
-   ],
-   "title": "Claude is now available on Apple Watch",
-   "url": "https://claude.com/changelog/claude-comes-to-apple-watch",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-01",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/claude-auto-connect-is-generally-available",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Generally available",
-     "label"
-    ]
-   ],
-   "title": "Claude auto-connect is now generally available",
-   "url": "https://claude.com/changelog/claude-auto-connect-is-generally-available",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-01",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/claude-managed-agents-on-amazon-bedrock",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Beta",
-     "label"
-    ]
-   ],
-   "title": "Claude Managed Agents for Amazon Bedrock is now available in beta",
-   "url": "https://claude.com/changelog/claude-managed-agents-on-amazon-bedrock",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-01",
-   "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://platform.claude.com/docs/en/release-notes/overview#claude-managed-agents-for-amazon-bedrock",
-   "source": "Claude Platform release notes",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Account type",
-     "API",
-     "source"
-    ]
-   ],
-   "title": "Claude Managed Agents for Amazon Bedrock",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview#claude-managed-agents-for-amazon-bedrock",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-01",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/claude-design-has-moved-into-claude",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [],
-   "title": "Claude Design has moved into Claude",
-   "url": "https://claude.com/changelog/claude-design-has-moved-into-claude",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-12-01",
-   "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://code.claude.com/docs/en/changelog#2-1-334",
-   "source": "Claude Code changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Surface",
-     "CLI",
-     "source"
-    ],
-    [
-     "Model",
-     "Haiku",
-     "body"
-    ],
-    [
-     "Model version",
-     "Haiku 5.5",
-     "body"
-    ]
-   ],
-   "title": "2.1.334",
-   "url": "https://code.claude.com/docs/en/changelog#2-1-334",
    "verified": "listing"
   },
   {
@@ -879,163 +1196,6 @@
   {
    "date": "2026-11-30",
    "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://platform.claude.com/docs/en/release-notes/overview#compliance-api-new-projects-experience",
-   "source": "Claude Platform release notes",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Account type",
-     "Enterprise",
-     "mentioned"
-    ],
-    [
-     "Account type",
-     "API",
-     "source"
-    ]
-   ],
-   "title": "The new projects experience in the Compliance API",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview#compliance-api-new-projects-experience",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://platform.claude.com/docs/en/release-notes/overview#analytics-api-new-projects-experience",
-   "source": "Claude Platform release notes",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Account type",
-     "Enterprise",
-     "mentioned"
-    ],
-    [
-     "Account type",
-     "API",
-     "source"
-    ]
-   ],
-   "title": "The new projects experience in the Claude Enterprise Analytics API",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview#analytics-api-new-projects-experience",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/claude-projects-beta-team-enterprise",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Beta",
-     "label"
-    ]
-   ],
-   "title": "Projects is now in beta on Team and Enterprise",
-   "url": "https://claude.com/changelog/claude-projects-beta-team-enterprise",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/plugins-page-reaches-team-enterprise",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Stage",
-     "Generally available",
-     "label"
-    ]
-   ],
-   "title": "Plugins page starts rolling out to Team plans",
-   "url": "https://claude.com/changelog/plugins-page-reaches-team-enterprise",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "embedded data",
-   "key": "https://www.anthropic.com/research/server-firmware-vulnerability",
-   "source": "Anthropic research",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [],
-   "title": "Finding and fixing an 18-year-old vulnerability in server firmware",
-   "url": "https://www.anthropic.com/research/server-firmware-vulnerability",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://platform.claude.com/docs/en/release-notes/overview#fast-mode-claude-opus-4-8-removal",
-   "source": "Claude Platform release notes",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Model",
-     "Opus",
-     "mentioned"
-    ],
-    [
-     "Account type",
-     "API",
-     "source"
-    ],
-    [
-     "Model version",
-     "Opus 4.8",
-     "body"
-    ],
-    [
-     "Model version",
-     "Opus 5.5",
-     "body"
-    ]
-   ],
-   "title": "Fast mode removal for Claude Opus 4.8",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview#fast-mode-claude-opus-4-8-removal",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
    "found_via": "entry block",
    "key": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise",
    "source": "Claude blog",
@@ -1089,153 +1249,6 @@
    ],
    "title": "Claude projects are now in beta on Team and Enterprise plans",
    "url": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "feed",
-   "key": "https://status.claude.com/incidents/3vbyqgnswwxq",
-   "source": "Claude status",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Surface",
-     "Microsoft 365",
-     "mentioned"
-    ]
-   ],
-   "title": "Claude for Microsoft 365 add-in missing for some users",
-   "url": "https://status.claude.com/incidents/3vbyqgnswwxq",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://platform.claude.com/docs/en/release-notes/overview#claude-sonnet-4-5-retirement",
-   "source": "Claude Platform release notes",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Model",
-     "Sonnet",
-     "mentioned"
-    ],
-    [
-     "Release signal",
-     "Model retirement",
-     "mentioned"
-    ],
-    [
-     "Account type",
-     "API",
-     "source"
-    ],
-    [
-     "Model version",
-     "Sonnet 4.5",
-     "body"
-    ],
-    [
-     "Model version",
-     "Sonnet 5.5",
-     "body"
-    ]
-   ],
-   "title": "Claude Sonnet 4.5 retirement",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview#claude-sonnet-4-5-retirement",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "entry block",
-   "key": "https://claude.com/changelog/claude-sonnet-4-5-retired",
-   "source": "Claude changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Product",
-     "Claude Platform",
-     "label"
-    ],
-    [
-     "Model",
-     "Sonnet",
-     "label"
-    ],
-    [
-     "Department",
-     "Engineering",
-     "label"
-    ],
-    [
-     "Account type",
-     "API",
-     "label"
-    ],
-    [
-     "Stage",
-     "Deprecated",
-     "label"
-    ],
-    [
-     "Release signal",
-     "Model retirement",
-     "mentioned"
-    ],
-    [
-     "Model version",
-     "Sonnet 4.5",
-     "body"
-    ],
-    [
-     "Model version",
-     "Sonnet 5.5",
-     "body"
-    ]
-   ],
-   "title": "Claude Sonnet 4.5 is now retired",
-   "url": "https://claude.com/changelog/claude-sonnet-4-5-retired",
-   "verified": "listing"
-  },
-  {
-   "date": "2026-11-30",
-   "evidence": [],
-   "found_via": "entry heading",
-   "key": "https://code.claude.com/docs/en/changelog#2-1-333",
-   "source": "Claude Code changelog",
-   "summary": {
-    "status": "cap",
-    "what_changed": "",
-    "who_affected": "",
-    "why_it_matters": ""
-   },
-   "tags": [
-    [
-     "Surface",
-     "CLI",
-     "source"
-    ]
-   ],
-   "title": "2.1.333",
-   "url": "https://code.claude.com/docs/en/changelog#2-1-333",
    "verified": "listing"
   }
  ],

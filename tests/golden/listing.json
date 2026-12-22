@@ -7,7 +7,8 @@
    "html": 6,
    "html_total": 10,
    "only_feed": [],
-   "only_html": []
+   "only_html": [],
+   "page_omits": []
   },
   "5": {
    "feed": 5,
@@ -15,7 +16,8 @@
    "html": 5,
    "html_total": 69,
    "only_feed": [],
-   "only_html": []
+   "only_html": [],
+   "page_omits": []
   },
   "6": {
    "feed": 7,
@@ -23,7 +25,8 @@
    "html": 7,
    "html_total": 26,
    "only_feed": [],
-   "only_html": []
+   "only_html": [],
+   "page_omits": []
   }
  },
  "res": {

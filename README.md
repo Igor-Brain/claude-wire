@@ -19,6 +19,7 @@ Release notes, model launches, deprecations and incidents land on eight differen
 | Extract | Parses entries, dates, titles and links from page, feed and embedded data, and cross-checks page against feed | No |
 | Dedupe | Skips anything already logged, and skips unchanged sources by hash | No |
 | Tag | Model family, model version, release signal, surface, plan, product, research area, stage | No |
+| Rank | Model releases first, then changes that need action, then news. The top 8 get a story | No |
 | Verify | A quote only survives if it is under 15 words and appears word for word in the page text | No |
 | Summarise | Writes what changed and why it matters from the page text | Optional |
 
@@ -64,7 +65,7 @@ curl -fsSL -o cm.py https://raw.githubusercontent.com/Igor-Brain/claude-wire/<co
 echo "<sha256>  cm.py" | sha256sum -c --status && echo SCRIPT_OK || echo SCRIPT_FAIL
 ```
 
-Current `cm.py` sha256: `70d79ac19af43900bbe6399d69d081ecb5e8c991151c2b7753a01bc844764638`
+Current `cm.py` sha256: `46f6fb9e2c86415954fac38ec67306c349103de9c1fed986d32c39850436a447`
 
 ## Tests
 
@@ -77,6 +78,7 @@ python3 tests/test_inline.py   # inline/cm_inline.py must equal what tools/make_
 python3 tests/test_reconcile.py # a page-only entry newer than the feed is feed lag, not a disagreement
 python3 tests/test_source8.py   # claude.dev blog (source 8): feed listing, story page, date check, gate tolerates a prev.json without s8
 python3 tests/test_source9.py   # Boris Cherny's blog (source 9): same checks
+python3 tests/test_ranking.py   # duplicates, story order, 'Action needed' and product labels
 ```
 
 The golden test runs the whole pipeline (`fetch`, `list`, `new`, `build`) on saved copies of the real pages in `tests/fixtures/web`, so a change to any extractor or tagging rule shows up as a reviewable diff in `tests/golden`. If a change is intended, run `python3 tests/make_golden.py` and review the diff. Pages that have no saved copy answer 404, which keeps runs deterministic.

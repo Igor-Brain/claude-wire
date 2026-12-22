@@ -127,28 +127,39 @@ def feed(n):
         return [e for e in out if e['date'] and re.match(r'^\d{4}-\d\d-\d\d$', e['date'])]
     except Exception as ex:
         print('FEED_PARSE_ERROR', n, ex); return None
+def uniq(ents):
+    """One entry per URL (entries without a URL: per date and title), first one wins. The Claude blog page prints some cards two or three times."""
+    seen, out = set(), []
+    for e in ents:
+        k = norm(e['url']).rstrip('/') if e['url'] else (e['date'], norm(e['title']))
+        if k not in seen: seen.add(k); out.append(e)
+    return out
 def reconcile(n, html_ents, feed_ents, lo, today):
     hu = set(e['url'] for e in html_ents if e['url']); fu = set(e['url'] for e in feed_ents if e['url'])
     inw = lambda e: lo <= e['date'] <= today
     only_html = [e for e in html_ents if inw(e) and e['url'] not in fu]; only_feed = [e for e in feed_ents if inw(e) and e['url'] not in hu]
     fmax = max([e['date'] for e in feed_ents], default=None)  # a page-only entry newer than the feed's newest entry is feed lag, not a disagreement
     feed_lag = [e for e in only_html if fmax and e['date'] > fmax]; only_html = [e for e in only_html if e not in feed_lag]
+    page_omits, seen_on_page = [], sum(1 for e in html_ents if inw(e))
+    # The blog page is a curated selection: it never shows every article its feed has. That is expected while the page still shows at least half as many as the feed.
+    if n == 4 and seen_on_page and seen_on_page * 2 >= sum(1 for e in feed_ents if inw(e)): page_omits, only_feed = only_feed, []
     by = dict((e['url'], e) for e in html_ents if e['url']); out = list(html_ents)
     for e in feed_ents:
         if e['url'] in by:
             if not by[e['url']].get('text') and e.get('text'): by[e['url']]['text'] = e['text']
         else: out.append(e)
-    return out, dict(html_total=len(html_ents), html=sum(1 for e in html_ents if inw(e)), feed=sum(1 for e in feed_ents if inw(e)), only_html=[e['title'][:60] for e in only_html], only_feed=[e['title'][:60] for e in only_feed], feed_lag=[e['title'][:60] for e in feed_lag])
+    return out, dict(html_total=len(html_ents), html=sum(1 for e in html_ents if inw(e)), feed=sum(1 for e in feed_ents if inw(e)), only_html=[e['title'][:60] for e in only_html], only_feed=[e['title'][:60] for e in only_feed], feed_lag=[e['title'][:60] for e in feed_lag], page_omits=[e['title'][:60] for e in page_omits])
 def build(today):
     res = {}
     P = {1: p1, 2: lambda: merge(ptime(2, 'https://www.anthropic.com'), emb(2, 'https://www.anthropic.com', '/news/')), 3: lambda: merge(ptime(3, 'https://www.anthropic.com'), emb(3, 'https://www.anthropic.com', '/research/')), 4: p4, 5: p5, 6: p6}
     lo = (today - datetime.timedelta(days=7)).isoformat(); recon = {}; feedfail = []
     for n in SID:
-        try: ents = [e for e in P[n]() if e['date']] if n in P else []
+        try: ents = uniq([e for e in P[n]() if e['date']]) if n in P else []
         except Exception as ex: ents = []; print('PARSE_ERROR', n, ex)
         if n in FEED:
             fe = feed(n)
             if fe is None or not fe: feedfail.append(n); fe = []
+            fe = uniq(fe)
             if n in FEEDONLY: ents = fe
             else: ents, recon[str(n)] = reconcile(n, ents, fe, lo, today.isoformat())
         for e in ents: e['source'] = SRC[n][0]; e['sid'] = n
@@ -236,6 +247,34 @@ def body_models(text):
         ms = [m for m in MBARE.finditer(text) if m.group(1) == f]
         if any(MCTX.search(text[max(0, m.start() - 40):m.end() + 40]) for m in ms): fams.add(f)
     return fams, vers
+ACTION_SRC = ('Claude changelog', 'Claude Platform release notes')  # product notes only: articles discuss changes, they do not announce them
+ACTION_TITLE = re.compile(r"\b(breaking change|no longer|always on|requires?|required|(?:is|are) changing|changes? (?:on|to)|deprecat\w+|retir(?:e[sd]?|ing|ement)|sunset\w*|removed|end of (?:life|support))\b", re.I)
+ACTION_BODY = re.compile(r"\b((?<!can include )(?<!may include )(?<!could include )breaking changes?|returns? (?:a |an )?(?:HTTP )?4\d\d\b|(?:will|now) (?:be )?(?:requires?|required|rejected|removed|retired|deprecated)|(?:is|are) (?:now )?(?:deprecated|retired)|no longer (?:supports?|supported|accepts?|accepted|works?|available|guarantees?)|(?:must|need to|should) (?:update|upgrade|migrate|switch|change|enable|re-?authenticate)|(?:update|migrate|upgrade|switch)\b[^.]{0,60}\bbefore\b|before you (?:switch|upgrade|migrate)|update your (?:SDK|code|integration|client)|check your pins)", re.I)
+def needs_action(source, title, text, stage=None):
+    """Deterministic: True when a product note says something existing stops working or has to be changed."""
+    if source not in ACTION_SRC: return False
+    return stage == 'deprecated' or bool(ACTION_TITLE.search(title or '')) or bool(ACTION_BODY.search((text or '')[:2500]))
+SRC_RANK = {'Anthropic news': 50, 'claude.dev blog': 44, 'Boris Cherny blog': 44, 'Claude changelog': 42, 'Anthropic research': 40, 'Claude Platform release notes': 38, 'Claude status': 36, 'Claude Code changelog': 34, 'Claude blog': 30}
+STORIES = 8  # how many new items get a written story in one run
+def rank(e):
+    """Importance of a new item, from its tags and source only. Higher gets a story first."""
+    t = set((x[0], x[1]) for x in (e.get('tags') or []))
+    if ('Release signal', 'Model release') in t: return 100
+    if ('Release signal', 'Model retirement') in t: return 90
+    return (80 if ('Action', 'Action needed') in t else 0) or SRC_RANK.get(e['source'], 30) + (4 if ('Stage', 'Generally available') in t else 0)
+def order_by_rank(items):
+    """Most important first, then newest. A release note that only repeats models already covered by a higher item drops to its source's normal rank."""
+    def models(e): return frozenset(body_models(e['title'])[1])
+    rs = sorted(items, key=lambda e: (e['date'], e['title']), reverse=True)
+    rs.sort(key=lambda e: (-rank(e), -SRC_RANK.get(e['source'], 30), -len(models(e))))
+    covered, score = set(), {}
+    for e in rs:
+        r = rank(e)
+        if r == 100:
+            if models(e) and models(e) <= covered: r = SRC_RANK.get(e['source'], 30)
+            covered |= models(e)
+        score[id(e)] = r
+    return sorted(rs, key=lambda e: -score[id(e)])
 def tag_item(source, title, text, raw=None, stage=None):
     out = []
     def add(g, v, b):
@@ -258,7 +297,7 @@ def tag_item(source, title, text, raw=None, stage=None):
         mc = re.search(r'Category ([A-Z][A-Za-z &]+?)(?: Product| Topics| Date| Published|$)', (text or '')[:1500])
         if mc and mc.group(1).strip() in ('Enterprise',): add('Account type', 'Enterprise', 'label')
     if source == 'Claude blog':
-        mp = re.search(r'\bProduct (?!updates\b)(.*?) Date ', (text or '')[:1500])
+        mp = re.search(r'\bProduct (?!updates\b)(.{1,120}?) (?:Authors?|Category|Topics|Published|Date) ', (text or '')[:1500])
         if mp:
             for p in re.split(r',\s*', mp.group(1)): add('Product', p.strip(), 'label')
     # model family named in title (all sources) or short notes
@@ -275,6 +314,7 @@ def tag_item(source, title, text, raw=None, stage=None):
             (source == 'Anthropic news' and re.search(r'Category Models\b', (text or '')[:700]))
             or (re.match(r'(Introducing|Announcing)\b|.*\bis now available\b', title or '') and any(re.search(r'\b%s\b' % f, title or '') for f in FAM))):
         add('Release signal', 'Model release', 'mentioned')
+    if needs_action(source, title, t, stage): add('Action', 'Action needed', 'mentioned')
     # surfaces named in text
     if source == 'Claude Code changelog': add('Surface', 'CLI', 'source')
     elif source != 'Claude changelog':
@@ -426,7 +466,7 @@ def cmd_list():
         if not str(st.get(hk, '')).startswith('2'): problems.append('source %d http %s' % (n, st.get(hk)))
         elif r['all'] == 0: problems.append('source %d returned no entries (page layout may have changed)' % n)
         for e in r['window']: print('%d | %s | %s | %s | %s' % (n, e['date'], e['title'][:140], e['url'] or 'none', e['origin'])); allw.append(e)
-    for k in sorted(RECON): print('RECON %s html_in_window=%d feed_in_window=%d only_html=%s only_feed=%s feed_lag=%s' % (k, RECON[k]['html'], RECON[k]['feed'], RECON[k]['only_html'], RECON[k]['only_feed'], RECON[k]['feed_lag']))
+    for k in sorted(RECON): print('RECON %s html_in_window=%d feed_in_window=%d only_html=%s only_feed=%s feed_lag=%s page_omits=%s' % (k, RECON[k]['html'], RECON[k]['feed'], RECON[k]['only_html'], RECON[k]['only_feed'], RECON[k]['feed_lag'], RECON[k]['page_omits']))
     for n in (4, 5, 6, 7, 8, 9):
         if not str(st.get('f%d' % n, '')).startswith('2'): problems.append('feed %d http %s' % (n, st.get('f%d' % n)))
     for n in FEEDFAIL: problems.append('feed %d empty or unreadable' % n)
@@ -455,28 +495,33 @@ def cmd_new():
         k = norm(e['url']).rstrip('/')
         if k in have or k in keys or norm(e['title']) in titles: continue
         cand.append(e)
+    own = lambda e: 0 if (e['sid'] == 3) == ('/research/' in (e['url'] or '')) else 1  # an article listed by both News and Research belongs to the one its address names
+    cand = uniq(sorted(cand, key=own))
     cand.sort(key=lambda e: (e['date'], e['title']), reverse=True)
-    items, mism = [], []
-    for i, e in enumerate(cand):
-        e = dict(e); e['id'] = 'i%d' % (len(items) + 1); e['status'] = 'cap'; e['verified'] = 'listing'
-        if i < 5 and e['url'] and e['sid'] in STORY_PAGE:
-            code, pub, txt, _t = item(e['url'])
-            if pub and pub != e['date']: mism.append((e['title'], e['date'], pub)); continue
-            e['text'] = txt[:6000]; e['verified'] = 'page' if code.startswith('2') and len(txt) > 200 else 'listing'; e['status'] = 'story'; e['page_date'] = pub
-        elif i < 5 and e['url'] and e['sid'] in (5, 6, 7) and e.get('text'): e['status'] = 'story'; e['verified'] = 'page'
-        elif i < 5: e['status'] = 'headline_only'; e['text'] = e.get('text', '')
-        items.append(e)
     from concurrent.futures import ThreadPoolExecutor
-    need = [e for e in items if e['sid'] in STORY_PAGE and e['url'] and e['url'] not in RAWP][:40]
-    def tgt(e):
-        try: return e['id'], item(e['url'])[2][:6000]
-        except Exception: return e['id'], None
-    with ThreadPoolExecutor(8) as ex: TT = dict(ex.map(tgt, need))
-    for e in items:
-        try: e['tags'] = tag_item(e['source'], e['title'], e.get('text') or TT.get(e['id']) or '', RAWP.get(e['url']), e.get('stage'))
-        except Exception as ex2: e['tags'] = None; print('TAG_ERROR', e['id'], ex2)
+    def page(u):
+        try: return u, item(u)
+        except Exception: return u, None
+    with ThreadPoolExecutor(8) as ex: PAGES = dict(ex.map(page, [e['url'] for e in cand if e['sid'] in STORY_PAGE and e['url']][:40]))
+    for e in cand:
+        pg = PAGES.get(e['url']) if e['sid'] in STORY_PAGE else None
+        try: e['tags'] = tag_item(e['source'], e['title'], (pg[2][:6000] if pg else '') or e.get('text') or '', RAWP.get(e['url']), e.get('stage'))
+        except Exception as ex2: e['tags'] = None; print('TAG_ERROR', e['title'][:80], ex2)
+    items, mism, stories = [], [], 0
+    for e in order_by_rank(cand):
+        e = dict(e); e['id'] = 'i%d' % (len(items) + 1); e['status'] = 'cap'; e['verified'] = 'listing'
+        if stories < STORIES:
+            if e['url'] and e['sid'] in STORY_PAGE:
+                code, pub, txt, _t = PAGES.get(e['url']) or page(e['url'])[1] or ('0', None, '', '')
+                if pub and pub != e['date']: mism.append((e['title'], e['date'], pub)); continue
+                good = code.startswith('2') and len(txt) > 200
+                e['text'] = txt[:6000]; e['verified'] = 'page' if good else 'listing'; e['status'] = 'story' if good else 'headline_only'; e['page_date'] = pub
+            elif e['url'] and e['sid'] in (5, 6, 7) and e.get('text'): e['status'] = 'story'; e['verified'] = 'page'
+            else: e['status'] = 'headline_only'; e['text'] = e.get('text', '')
+            stories += e['status'] == 'story'
+        items.append(e)
     json.dump(items, open(W + 'new.json', 'w'), ensure_ascii=False)
-    print('SKIPPED_UNCHANGED_SOURCES', skipped); print('ALREADY_LOGGED', byk); print('NEW', len(items)); print('DATE_MISMATCH_DROPPED', mism)
+    print('SKIPPED_UNCHANGED_SOURCES', skipped); print('ALREADY_LOGGED', byk); print('NEW', len(items)); print('ACTION_NEEDED', [e['id'] for e in items if any(x[1] == 'Action needed' for x in (e['tags'] or []))]); print('DATE_MISMATCH_DROPPED', mism)
     for e in items:
         print('--- %s | %s | %s | %s | %s | %s | %s' % (e['id'], e['source'], e['date'], e['title'][:140], e['url'] or 'none', e['status'], e['origin']))
         if e['status'] == 'story': print('TEXT:', e['text'][:3500])
@@ -502,7 +547,7 @@ def cmd_build(model):
             evidence=[dict(quote=x, url=e['url']) for x in q] if ok else [], tags=[list(x) for x in e['tags']] if e.get('tags') is not None else None))
     sc = [dict(id=n, url=SRC[n][1], http=st.get('f%d' % n if n in FEEDONLY else str(n)), feed_http=st.get('f%d' % n), extracted=len(L['res'][str(n)]['window']), hash=L['res'][str(n)]['hash'], skipped_unchanged=prev.get('s%d' % n) == L['res'][str(n)]['hash']) for n in SID]
     run = dict(run_at=now.strftime('%Y-%m-%dT%H:%M:%SZ'), model=model, sources_checked=sc, new_count=len(out), items=out,
-        health=dict(fetched=sum(1 for n in SID if str(st.get('f%d' % n if n in FEEDONLY else str(n), '')).startswith('2')), undated_skipped=0, unverified=unver, tagging=dict(rules='v2', items=len(out), tagged=sum(1 for o in out if o['tags']), untagged=sum(1 for o in out if o['tags'] == []), errors=sum(1 for o in out if o['tags'] is None)), problems=L.get('problems', []), sitemap=L.get('sitemap', {}), recon=L.get('recon', {}), hashes={'s%d' % n: L['res'][str(n)]['hash'] for n in SID}, state=gate, state_files=gfiles))
+        health=dict(fetched=sum(1 for n in SID if str(st.get('f%d' % n if n in FEEDONLY else str(n), '')).startswith('2')), undated_skipped=0, unverified=unver, tagging=dict(rules='v3', items=len(out), tagged=sum(1 for o in out if o['tags']), untagged=sum(1 for o in out if o['tags'] == []), errors=sum(1 for o in out if o['tags'] is None)), problems=L.get('problems', []), sitemap=L.get('sitemap', {}), recon=L.get('recon', {}), hashes={'s%d' % n: L['res'][str(n)]['hash'] for n in SID}, state=gate, state_files=gfiles))
     txt = json.dumps(run, ensure_ascii=False, separators=(",", ":")); open(W + 'run.json', 'w', encoding='utf-8').write(txt)
     print('FILENAME cm-run-%s-n%d%s.json' % (now.strftime('%Y%m%dT%H%MZ'), len(out), '' if STATE_OPTIONAL else '-g1')); print('BYTES', len(txt.encode('utf-8'))); print(txt)
 if __name__ == '__main__':
